@@ -1,11 +1,14 @@
 [project]
 name = "blackstart-analytics"
-version = "0.1.0"
-description = "Read-only rural Electric Cooperative telemetry analytics engine for BLACKSTART"
+version = "0.2.0"
+description = "Read-only ML feeder disaggregation and Monte Carlo macro stress engine for Blackstart"
 requires-python = ">=3.14"
 dependencies = [
   "fastapi==0.164.0",
+  "numpy>=2.5.0",
   "pydantic>=2.11.0",
+  "scikit-learn>=1.9.0",
+  "scipy>=1.18.0",
   "uvicorn>=0.34.0",
 ]
 
@@ -19,3 +22,6 @@ line-length = 100
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP"]
+
+[tool.vercel]
+entrypoint = "app.main:app"

@@ -1,0 +1,57 @@
+services:
+  postgres:
+    image: postgres:18-alpine
+    container_name: blackstart-postgres
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: blackstart
+      TZ: Asia/Manila
+    ports:
+      - "5432:5432"
+    volumes:
+      - blackstart_pgdata:/var/lib/postgresql/data
+      - ./db/migrations:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d blackstart"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  analytics:
+    build:
+      context: ./services/analytics
+      dockerfile: Dockerfile
+    container_name: blackstart-analytics
+    environment:
+      BLACKSTART_TENANT_SALT: ${BLACKSTART_TENANT_SALT:-blackstart-local-dev-salt}
+      TZ: Asia/Manila
+    ports:
+      - "8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    container_name: blackstart-web
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@postgres:5432/blackstart
+      BLACKSTART_TENANT_SALT: ${BLACKSTART_TENANT_SALT:-blackstart-local-dev-salt}
+      ANALYTICS_SERVICE_URL: http://analytics:8000
+      NEXT_PUBLIC_APP_NAME: Blackstart
+      TZ: Asia/Manila
+    ports:
+      - "3000:3000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      analytics:
+        condition: service_healthy
+
+volumes:
+  blackstart_pgdata:

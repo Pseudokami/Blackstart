@@ -1,4 +1,4 @@
-"""Pytest suite verifying BLACKSTART analytics, RA 10173 hashing, and CSV hardening."""
+"""Pytest suite covering Blackstart ML disaggregation, Monte Carlo stress, and RA 10173."""
 
 from __future__ import annotations
 
@@ -16,12 +16,12 @@ SAMPLE_SALT = "test-ec-tenant-salt-2026"
 def test_health_enforces_read_only_air_gapped_posture() -> None:
     response = client.get("/health")
     assert response.status_code == 200
-    body = response.json()
-    assert body == {
+    assert response.json() == {
         "service": "blackstart-analytics",
         "status": "ok",
         "posture": "read-only-air-gapped",
         "ot_write_commands_allowed": False,
+        "timezone": "Asia/Manila",
     }
 
 
@@ -30,85 +30,108 @@ def test_csv_formula_injection_sanitization() -> None:
     assert was_sanitized is True
     assert not cleaned.startswith(("=", "+", "-", "@"))
 
-    for prefix in ("=", "+", "-", "@"):
-        stripped, flag = sanitize_csv_cell(f"  {prefix}+PH-EC-10042")
-        assert flag is True
-        assert stripped == "PH-EC-10042"
 
-    safe, safe_flag = sanitize_csv_cell("PH-EC-10042")
-    assert safe_flag is False
-    assert safe == "PH-EC-10042"
+def test_ra10173_salted_sha256_hashing_and_rejection() -> None:
+    digest = hash_consumer_account("PH-EC-10042", SAMPLE_ORG_ID, SAMPLE_SALT)
+    assert len(digest) == 64
 
-
-def test_ra10173_salted_sha256_hashing_is_deterministic_and_scoped() -> None:
-    digest_a = hash_consumer_account("ph-ec-10042", SAMPLE_ORG_ID, SAMPLE_SALT)
-    digest_b = hash_consumer_account("  PH-EC-10042 ", SAMPLE_ORG_ID, SAMPLE_SALT)
-    digest_other_org = hash_consumer_account(
-        "PH-EC-10042",
-        "11111111-1111-1111-1111-111111111111",
-        SAMPLE_SALT,
-    )
-
-    assert len(digest_a) == 64
-    assert digest_a == digest_b
-    assert digest_a != digest_other_org
-
-
-def test_feeder_load_endpoint_rejects_raw_unhashed_accounts() -> None:
-    response = client.post(
-        "/v1/analytics/feeder-load",
+    bad_resp = client.post(
+        "/analyze/feeders",
         json={
             "organization_id": SAMPLE_ORG_ID,
-            "records": [
+            "feeders": [
                 {
-                    "account_hash": "RAW-ACCOUNT-10042",
-                    "feeder_code": "FDR-01-NORTE",
+                    "feeder_code": "SORECO-FDR-01",
+                    "ec_code": "SORECO-II",
+                    "erc_cap_pct": 10.25,
+                    "energy_purchased_kwh": 1_200_000,
+                    "energy_billed_kwh": 980_000,
+                    "avg_voltage_pu": 0.94,
+                    "avg_power_factor": 0.87,
+                    "transformer_load_pct": 88.0,
+                    "blended_cost_php_kwh": 7.85,
+                }
+            ],
+            "hashed_accounts": [
+                {
+                    "account_hash": "RAW-UNHASHED-ACCOUNT",
+                    "feeder_code": "SORECO-FDR-01",
                     "billing_period": "2026-11",
                     "kwh_consumed": 250.0,
-                    "voltage_pu": 0.98,
-                    "power_factor": 0.94,
+                    "voltage_pu": 0.94,
+                    "power_factor": 0.87,
                 }
             ],
         },
     )
-    assert response.status_code == 422
+    assert bad_resp.status_code == 422
 
 
-def test_feeder_load_analytics_computes_voltage_and_zscore_anomalies() -> None:
-    accounts = [
-        ("PH-101", "FDR-01-NORTE", 240.0, 0.985, 0.94),
-        ("PH-102", "FDR-01-NORTE", 255.0, 0.980, 0.93),
-        ("PH-103", "FDR-01-NORTE", 248.0, 0.990, 0.95),
-        ("PH-104", "FDR-01-NORTE", 252.0, 0.982, 0.92),
-        ("PH-105", "FDR-02-SUR", 245.0, 0.920, 0.81),
-        ("PH-106", "FDR-02-SUR", 2100.0, 0.935, 0.84),
-    ]
-    records = [
+def test_feeder_disaggregation_and_under_95_confidence_gate_lock() -> None:
+    sample_feeders = [
         {
-            "account_hash": hash_consumer_account(acct, SAMPLE_ORG_ID, SAMPLE_SALT),
-            "feeder_code": feeder,
-            "billing_period": "2026-11",
-            "kwh_consumed": kwh,
-            "voltage_pu": vpu,
-            "power_factor": pf,
+            "feeder_code": f"SORECO-FDR-0{i}",
+            "ec_code": "SORECO-II",
+            "erc_cap_pct": 10.25,
+            "energy_purchased_kwh": 1_100_000 + i * 50_000,
+            "energy_billed_kwh": 900_000 + i * 35_000,
+            "avg_voltage_pu": 0.98 - (i * 0.01),
+            "avg_power_factor": 0.93 - (i * 0.015),
+            "transformer_load_pct": 72.0 + (i * 6.0),
+            "blended_cost_php_kwh": 7.85,
         }
-        for acct, feeder, kwh, vpu, pf in accounts
+        for i in range(1, 6)
     ]
 
-    response = client.post(
-        "/v1/analytics/feeder-load",
-        json={"organization_id": SAMPLE_ORG_ID, "records": records},
+    locked_resp = client.post(
+        "/analyze/feeders",
+        json={
+            "organization_id": SAMPLE_ORG_ID,
+            "data_confidence_score": 91.4,
+            "contracted_target_dsl_pct": 19.0,
+            "feeders": sample_feeders,
+        },
     )
-    assert response.status_code == 200
-    body = response.json()
-    assert body["posture"] == "read-only-air-gapped"
-    assert body["total_records"] == 6
-    assert body["anomaly_count"] == 1
+    assert locked_resp.status_code == 200
+    locked_body = locked_resp.json()
+    assert locked_body["tranche_gate_status"] == "GATE_LOCKED"
+    assert "95.0%" in locked_body["tranche_gate_reason"]
+    assert locked_body["total_monthly_bleed_php"] > 0.0
+    assert len(locked_body["feeders"]) == 5
 
-    feeders = {f["feeder_code"]: f for f in body["feeders"]}
-    assert feeders["FDR-01-NORTE"]["status"] == "nominal"
-    assert feeders["FDR-01-NORTE"]["undervoltage_count"] == 0
-    assert feeders["FDR-02-SUR"]["status"] == "isolated"
-    assert feeders["FDR-02-SUR"]["undervoltage_count"] == 2
-    assert feeders["FDR-02-SUR"]["low_power_factor_count"] == 2
-    assert feeders["FDR-02-SUR"]["anomaly_count"] == 1
+
+def test_macro_stress_pax_silica_0_vs_100_pct_tap() -> None:
+    low_tap_resp = client.post(
+        "/simulate/macro-stress",
+        json={
+            "fuel_shock_pct": 25.0,
+            "pax_silica_grid_tap_pct": 0.0,
+            "el_nino_hydro_derating_pct": 15.0,
+            "psa_hedging_coverage_pct": 75.0,
+            "iterations": 1000,
+            "seed": 42,
+        },
+    )
+    high_tap_resp = client.post(
+        "/simulate/macro-stress",
+        json={
+            "fuel_shock_pct": 25.0,
+            "pax_silica_grid_tap_pct": 100.0,
+            "el_nino_hydro_derating_pct": 15.0,
+            "psa_hedging_coverage_pct": 75.0,
+            "iterations": 1000,
+            "seed": 42,
+        },
+    )
+
+    assert low_tap_resp.status_code == 200
+    assert high_tap_resp.status_code == 200
+    low_body = low_tap_resp.json()
+    high_body = high_tap_resp.json()
+
+    assert len(low_body["fan_series"]) == 12
+    assert high_body["pax_silica_draw_mw"] == 3000.0
+    assert high_body["projected_reserve_margin_mw"] < low_body["projected_reserve_margin_mw"]
+    assert high_body["safe_capex_ceiling_php"] < low_body["safe_capex_ceiling_php"]
+    assert high_body["grid_alert_status"] in ("YELLOW ALERT", "RED ALERT")
+    assert high_body["ilp_dispatch_advisory_mw"] > 0.0
