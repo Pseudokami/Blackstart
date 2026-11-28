@@ -1,0 +1,23 @@
+# Dependencies & build artifacts
+node_modules/
+.next/
+out/
+dist/
+*.tsbuildinfo
+next-env.d.ts
+
+# Environment files
+.env
+.env.local
+.env.*.local
+
+# Python virtual environments & caches
+services/analytics/.venv/
+**/__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+
+# OS / editor artifacts
+.DS_Store
+Thumbs.db
