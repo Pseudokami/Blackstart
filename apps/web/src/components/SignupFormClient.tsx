@@ -112,7 +112,7 @@ export function SignupFormClient() {
             enterKeyHint="next"
             value={fullName}
             onChange={(e) => setFullName(e.target.value)}
-            className="min-h-11 border border-[rgba(27,26,23,0.22)] bg-page/90 px-4 py-2 text-sm text-text-primary"
+            className="min-h-11 border border-[rgba(236,230,218,0.22)] bg-page/90 px-4 py-2 text-sm text-text-primary"
           />
         </div>
 
@@ -133,7 +133,7 @@ export function SignupFormClient() {
               enterKeyHint="next"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="min-h-11 border border-[rgba(27,26,23,0.22)] bg-page/90 px-4 py-2 text-sm text-text-primary"
+              className="min-h-11 border border-[rgba(236,230,218,0.22)] bg-page/90 px-4 py-2 text-sm text-text-primary"
             />
           </div>
 
@@ -150,7 +150,7 @@ export function SignupFormClient() {
               enterKeyHint="next"
               value={organizationName}
               onChange={(e) => setOrganizationName(e.target.value)}
-              className="min-h-11 border border-[rgba(27,26,23,0.22)] bg-page/90 px-4 py-2 text-sm text-text-primary"
+              className="min-h-11 border border-[rgba(236,230,218,0.22)] bg-page/90 px-4 py-2 text-sm text-text-primary"
             />
           </div>
         </div>
@@ -164,7 +164,7 @@ export function SignupFormClient() {
             name="role"
             value={role}
             onChange={(e) => setRole(e.target.value as BlackstartRole)}
-            className="min-h-11 border border-[rgba(27,26,23,0.22)] bg-page/90 px-4 py-2 text-sm text-text-primary"
+            className="min-h-11 border border-[rgba(236,230,218,0.22)] bg-page/90 px-4 py-2 text-sm text-text-primary"
           >
             {BLACKSTART_ROLES.map((item) => (
               <option key={item.role} value={item.role}>
@@ -213,7 +213,7 @@ export function SignupFormClient() {
               setPassword(e.target.value);
               if (errorMessage !== null) setErrorMessage(null);
             }}
-            className="min-h-11 border border-[rgba(27,26,23,0.22)] bg-page/90 px-4 py-2 text-sm text-text-primary"
+            className="min-h-11 border border-[rgba(236,230,218,0.22)] bg-page/90 px-4 py-2 text-sm text-text-primary"
           />
 
           <div className="flex items-center justify-between gap-3 pt-1">
@@ -226,7 +226,7 @@ export function SignupFormClient() {
                       ? strength.score >= 4
                         ? "bg-pass"
                         : "bg-accent"
-                      : "bg-[rgba(27,26,23,0.18)]"
+                      : "bg-[rgba(236,230,218,0.18)]"
                   }`}
                 />
               ))}
@@ -257,7 +257,7 @@ export function SignupFormClient() {
         </button>
       </form>
 
-      <p className="mt-6 border-t border-[rgba(27,26,23,0.12)] pt-5 text-center text-xs text-text-muted">
+      <p className="mt-6 border-t border-[rgba(236,230,218,0.12)] pt-5 text-center text-xs text-text-muted">
         Already provisioned?{" "}
         <Link href="/login" className="font-semibold text-accent hover:underline">
           Sign in to your workspace

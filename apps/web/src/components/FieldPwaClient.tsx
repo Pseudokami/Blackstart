@@ -135,7 +135,7 @@ export function FieldPwaClient() {
 
   return (
     <section aria-labelledby={headingId} className="space-y-6">
-      <div className="module-header flex flex-col justify-between gap-4 border-b border-[rgba(27,26,23,0.14)] pb-6 sm:flex-row sm:items-center">
+      <div className="module-header flex flex-col justify-between gap-4 border-b border-[rgba(236,230,218,0.14)] pb-6 sm:flex-row sm:items-center">
         <div>
           <span className="text-xs tracking-[0.06em] text-accent">
             MODULE E · OFFLINE-FIRST FIELD INSPECTION PWA (DEXIE.JS INDEXEDDB)
@@ -186,7 +186,7 @@ export function FieldPwaClient() {
           onSubmit={(e) => {
             void handleSaveInspection(e);
           }}
-          className="space-y-4 border border-[rgba(27,26,23,0.14)] bg-surface/90 p-5 lg:col-span-5"
+          className="space-y-4 border border-[rgba(236,230,218,0.14)] bg-surface/90 p-5 lg:col-span-5"
         >
           <div className="flex flex-col gap-1.5">
             <label htmlFor={feederId} className="text-xs font-medium text-text-primary">
@@ -199,7 +199,7 @@ export function FieldPwaClient() {
               required
               value={feederCode}
               onChange={(e) => setFeederCode(e.target.value)}
-              className="min-h-11 border border-[rgba(27,26,23,0.2)] bg-page px-3 py-2 text-sm text-text-primary"
+              className="min-h-11 border border-[rgba(236,230,218,0.2)] bg-page px-3 py-2 text-sm text-text-primary"
             />
           </div>
 
@@ -214,7 +214,7 @@ export function FieldPwaClient() {
               required
               value={poleTag}
               onChange={(e) => setPoleTag(e.target.value)}
-              className="min-h-11 border border-[rgba(27,26,23,0.2)] bg-page px-3 py-2 text-sm text-text-primary"
+              className="min-h-11 border border-[rgba(236,230,218,0.2)] bg-page px-3 py-2 text-sm text-text-primary"
             />
           </div>
 
@@ -227,7 +227,7 @@ export function FieldPwaClient() {
               name="anomaly_category"
               value={category}
               onChange={(e) => setCategory(e.target.value as (typeof ANOMALY_OPTIONS)[number])}
-              className="min-h-11 border border-[rgba(27,26,23,0.2)] bg-page px-3 py-2 text-sm text-text-primary"
+              className="min-h-11 border border-[rgba(236,230,218,0.2)] bg-page px-3 py-2 text-sm text-text-primary"
             >
               {ANOMALY_OPTIONS.map((opt) => (
                 <option key={opt} value={opt}>
@@ -247,7 +247,7 @@ export function FieldPwaClient() {
                 type="text"
                 value={latitude}
                 onChange={(e) => setLatitude(e.target.value)}
-                className="min-h-11 border border-[rgba(27,26,23,0.2)] bg-page px-3 py-2 text-sm text-text-primary"
+                className="min-h-11 border border-[rgba(236,230,218,0.2)] bg-page px-3 py-2 text-sm text-text-primary"
               />
             </div>
             <div className="flex flex-col gap-1.5">
@@ -259,7 +259,7 @@ export function FieldPwaClient() {
                 type="text"
                 value={longitude}
                 onChange={(e) => setLongitude(e.target.value)}
-                className="min-h-11 border border-[rgba(27,26,23,0.2)] bg-page px-3 py-2 text-sm text-text-primary"
+                className="min-h-11 border border-[rgba(236,230,218,0.2)] bg-page px-3 py-2 text-sm text-text-primary"
               />
             </div>
           </div>
@@ -273,7 +273,7 @@ export function FieldPwaClient() {
               rows={3}
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              className="border border-[rgba(27,26,23,0.2)] bg-page px-3 py-2 text-sm text-text-primary"
+              className="border border-[rgba(236,230,218,0.2)] bg-page px-3 py-2 text-sm text-text-primary"
             />
           </div>
 
@@ -289,8 +289,8 @@ export function FieldPwaClient() {
           </div>
         </form>
 
-        <div className="space-y-3 border border-[rgba(27,26,23,0.14)] bg-surface/90 p-5 lg:col-span-7">
-          <div className="flex items-center justify-between border-b border-[rgba(27,26,23,0.12)] pb-3">
+        <div className="space-y-3 border border-[rgba(236,230,218,0.14)] bg-surface/90 p-5 lg:col-span-7">
+          <div className="flex items-center justify-between border-b border-[rgba(236,230,218,0.12)] pb-3">
             <h2 className="font-display text-xl font-semibold text-text-primary">
               Local IndexedDB Inspection Queue ({records.length})
             </h2>
@@ -309,7 +309,7 @@ export function FieldPwaClient() {
               {records.map((rec) => (
                 <li
                   key={rec.id}
-                  className="border border-[rgba(27,26,23,0.14)] bg-page/80 p-3.5"
+                  className="border border-[rgba(236,230,218,0.14)] bg-page/80 p-3.5"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="text-xs font-semibold text-accent">

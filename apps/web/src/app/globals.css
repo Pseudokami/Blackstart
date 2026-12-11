@@ -1,23 +1,23 @@
 @import "tailwindcss";
 
 /*
- * Blackstart design language: paper, ink and one bronze thread.
- * Light, calm and still: no motion or effects behind content. Sharp edges and
- * hairline rules; hierarchy comes from type and spacing. Every text/background
- * pair below meets WCAG AA contrast (most at 6:1 or better).
+ * Blackstart design language: lifted ash, bone text and one gold thread.
+ * A charcoal (not black) base with a quiet animated grid behind it. Content
+ * always sits on solid panels, so the grid never runs under text. Sharp edges
+ * and hairline rules. Text pairs meet WCAG AA (body text is about 7:1 or better).
  */
 @theme {
-  --color-page: #F6F4EF;
-  --color-surface: #FFFFFF;
-  --color-surface-elevated: #EEEBE4;
-  --color-border-hairline: rgba(27, 26, 23, 0.14);
-  --color-accent: #7A5B24;
-  --color-steel: #46566C;
-  --color-pass: #2E6B3A;
-  --color-warn: #8A5300;
-  --color-bleed: #A1281C;
-  --color-text-primary: #1B1A17;
-  --color-text-muted: #57534A;
+  --color-page: #18191C;
+  --color-surface: #212226;
+  --color-surface-elevated: #2B2D32;
+  --color-border-hairline: rgba(236, 230, 218, 0.14);
+  --color-accent: #D6B977;
+  --color-steel: #A9B6C8;
+  --color-pass: #9CC48E;
+  --color-warn: #E3AD5B;
+  --color-bleed: #EE7B69;
+  --color-text-primary: #F0ECE3;
+  --color-text-muted: #B8B2A6;
 }
 
 @theme inline {
@@ -27,7 +27,7 @@
 }
 
 :root {
-  color-scheme: light;
+  color-scheme: dark;
 }
 
 html {
@@ -41,10 +41,11 @@ body {
   color: var(--color-text-primary);
   font-family: var(--font-sans);
   line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
 }
 
 ::selection {
-  background: rgba(122, 91, 36, 0.22);
+  background: rgba(214, 185, 119, 0.3);
   color: var(--color-text-primary);
 }
 
@@ -53,16 +54,27 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-/* Flat panels: white with a hairline frame. */
+/* Flat solid panels with a hairline frame: the background grid never shows through text. */
 .glass-panel,
 .glass-card {
   background: var(--color-surface);
-  border: 1px solid rgba(27, 26, 23, 0.12);
+  border: 1px solid rgba(236, 230, 218, 0.14);
 }
 
-/* Page title rule: one clean hairline under each module header. */
+/* Page title rule: a hairline under each module header with a small gold diamond at its left end. */
 .module-header {
   position: relative;
+}
+
+.module-header::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -4px;
+  width: 7px;
+  height: 7px;
+  background: var(--color-accent);
+  transform: rotate(45deg);
 }
 
 .visually-hidden {
@@ -88,7 +100,7 @@ dialog:modal {
 }
 
 dialog::backdrop {
-  background: rgba(27, 26, 23, 0.45);
+  background: rgba(10, 10, 12, 0.7);
   overflow: hidden;
   overscroll-behavior: contain;
 }
@@ -103,7 +115,7 @@ dialog::backdrop {
   }
 
   .interactive-lift:hover {
-    border-color: rgba(201, 178, 124, 0.45);
+    border-color: rgba(214, 185, 119, 0.5);
   }
 }
 
@@ -130,7 +142,7 @@ dialog::backdrop {
 
   .responsive-grid-table tr {
     margin-block-end: 0.875rem;
-    border: 1px solid rgba(27, 26, 23, 0.14);
+    border: 1px solid rgba(236, 230, 218, 0.14);
     padding: 0.5rem 0.75rem;
     background: var(--color-surface);
   }

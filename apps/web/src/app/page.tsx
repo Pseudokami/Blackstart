@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AntigravityGridCanvas } from "@/components/AntigravityGridCanvas";
 import {
   ArrowRight,
   DatabaseZap,
@@ -80,7 +81,10 @@ export default function ExecutiveEntryPage() {
   return (
     <main className="flex flex-col">
       {/* Section 1: Spacious Full-Bleed Antigravity Hero */}
-      <section className="relative flex min-h-[80vh] items-center overflow-hidden border-b border-[rgba(27,26,23,0.12)]">
+      <section className="relative flex min-h-[80vh] items-center overflow-hidden border-b border-[rgba(236,230,218,0.12)]">
+        <AntigravityGridCanvas mode="hero" showControls={true} />
+        {/* Fade the grid out behind the headline so text never sits on moving lines. */}
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-linear-to-r from-page via-page/85 to-page/10" />
 
         <div className="relative z-10 mx-auto w-full max-w-7xl px-5 py-20 sm:px-8 lg:py-28">
           <div className="max-w-3xl space-y-7">
@@ -116,7 +120,7 @@ export default function ExecutiveEntryPage() {
               </Link>
               <Link
                 href="/signup"
-                className="inline-flex items-center gap-2 border border-[rgba(27,26,23,0.24)] bg-surface/85 px-6 py-3.5 text-sm font-semibold text-text-primary transition-colors hover:border-accent/50 hover:bg-surface-elevated"
+                className="inline-flex items-center gap-2 border border-[rgba(236,230,218,0.24)] bg-surface/85 px-6 py-3.5 text-sm font-semibold text-text-primary transition-colors hover:border-accent/50 hover:bg-surface-elevated"
               >
                 <span>Create Executive Account</span>
               </Link>
@@ -126,7 +130,7 @@ export default function ExecutiveEntryPage() {
       </section>
 
       {/* Section 2: Live Luzon Reserve Margin & IEMOP WESM Telemetry Strip */}
-      <section aria-label="Live Luzon Grid Telemetry" className="border-b border-[rgba(27,26,23,0.1)] bg-page/70 py-12">
+      <section aria-label="Live Luzon Grid Telemetry" className="border-b border-[rgba(236,230,218,0.1)] bg-page/70 py-12">
         <div className="mx-auto max-w-7xl px-5 sm:px-8">
           <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
             <span className="text-xs tracking-wider text-accent">
@@ -213,7 +217,7 @@ export default function ExecutiveEntryPage() {
                     <span className="flex h-11 w-11 items-center justify-center border border-accent/35 bg-accent/12 text-accent">
                       <Icon className="h-5 w-5" aria-hidden="true" />
                     </span>
-                    <span className="tabular-nums-mono border border-[rgba(27,26,23,0.18)] px-3 py-1 text-xs text-text-muted">
+                    <span className="tabular-nums-mono border border-[rgba(236,230,218,0.18)] px-3 py-1 text-xs text-text-muted">
                       {pillar.metric}
                     </span>
                   </div>
@@ -236,7 +240,7 @@ export default function ExecutiveEntryPage() {
       {/* Section 4: Partner Rural Electric Cooperative Baseline */}
       <section
         id="ec-portfolio"
-        className="border-y border-[rgba(27,26,23,0.1)] bg-surface/35 py-20"
+        className="border-y border-[rgba(236,230,218,0.1)] bg-surface/35 py-20"
       >
         <div className="mx-auto max-w-7xl px-5 sm:px-8">
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
@@ -274,7 +278,7 @@ export default function ExecutiveEntryPage() {
                   {ec.ecName} · {ec.province}
                 </div>
 
-                <dl className="mt-6 grid grid-cols-2 gap-4 border-t border-[rgba(27,26,23,0.12)] pt-5 text-xs">
+                <dl className="mt-6 grid grid-cols-2 gap-4 border-t border-[rgba(236,230,218,0.12)] pt-5 text-xs">
                   <div>
                     <dt className="text-text-muted">Baseline System Loss</dt>
                     <dd className="tabular-nums-mono mt-1 text-lg font-bold text-bleed">
@@ -319,7 +323,7 @@ export default function ExecutiveEntryPage() {
         </div>
       </section>
 
-      <footer className="border-t border-[rgba(27,26,23,0.12)] bg-page/90 py-8">
+      <footer className="border-t border-[rgba(236,230,218,0.12)] bg-page/90 py-8">
         <div className="mx-auto flex max-w-7xl flex-col justify-between gap-4 px-5 text-xs text-text-muted sm:flex-row sm:items-center sm:px-8">
           <span className="">
             BLACKSTART · AIR-GAPPED OT READ-ONLY · RA 10173 COMPLIANT
