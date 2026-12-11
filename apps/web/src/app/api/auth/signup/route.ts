@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { attachSessionCookies, verifyCsrfAndOrigin } from "@/lib/auth";
-import { createUserAccount } from "@/lib/auth-store";
+import { createUserAccount, DuplicateAccountError } from "@/lib/auth-store";
+import { recordAuditEvent } from "@/lib/persistence";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 import { AuthRoleSchema, signSessionToken } from "@/lib/session-token";
 
@@ -46,7 +47,13 @@ export async function POST(request: Request): Promise<NextResponse> {
       );
     }
 
-    const user = createUserAccount(parsed.data);
+    const user = await createUserAccount(parsed.data);
+    await recordAuditEvent({
+      organizationId: user.organizationId,
+      actorUserId: user.id,
+      eventType: "auth.signup",
+      ipAddress: clientIp,
+    });
     const token = await signSessionToken({
       sub: user.id,
       email: user.email,
@@ -60,7 +67,12 @@ export async function POST(request: Request): Promise<NextResponse> {
     attachSessionCookies(response, token);
     return response;
   } catch (error: unknown) {
-    const message = error instanceof Error ? error.message : "Unable to register account.";
-    return NextResponse.json({ error: message }, { status: 409 });
+    if (error instanceof DuplicateAccountError) {
+      return NextResponse.json({ error: error.message }, { status: 409 });
+    }
+    if (error instanceof SyntaxError) {
+      return NextResponse.json({ error: "Invalid sign-up payload." }, { status: 400 });
+    }
+    return NextResponse.json({ error: "Unable to register account right now." }, { status: 500 });
   }
 }

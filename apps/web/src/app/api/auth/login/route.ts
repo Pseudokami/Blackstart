@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { attachSessionCookies, verifyCsrfAndOrigin } from "@/lib/auth";
-import { authenticateUser } from "@/lib/auth-store";
+import { authenticateUser, findAccountForAudit } from "@/lib/auth-store";
+import { recordAuditEvent } from "@/lib/persistence";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 import { signSessionToken } from "@/lib/session-token";
 
@@ -35,8 +36,17 @@ export async function POST(request: Request): Promise<NextResponse> {
       );
     }
 
-    const user = authenticateUser(parsed.data.email, parsed.data.password);
+    const user = await authenticateUser(parsed.data.email, parsed.data.password);
     if (user === null) {
+      const known = await findAccountForAudit(parsed.data.email);
+      if (known !== null) {
+        await recordAuditEvent({
+          organizationId: known.organizationId,
+          actorUserId: known.id,
+          eventType: "auth.login.failure",
+          ipAddress: clientIp,
+        });
+      }
       return NextResponse.json(
         { error: "Invalid email or password." },
         { status: 401 },
@@ -52,10 +62,17 @@ export async function POST(request: Request): Promise<NextResponse> {
       role: user.role,
     });
 
+    await recordAuditEvent({
+      organizationId: user.organizationId,
+      actorUserId: user.id,
+      eventType: "auth.login.success",
+      ipAddress: clientIp,
+    });
+
     const response = NextResponse.json({ user }, { status: 200 });
     attachSessionCookies(response, token);
     return response;
   } catch {
-    return NextResponse.json({ error: "Authentication failed." }, { status: 400 });
+    return NextResponse.json({ error: "Authentication failed." }, { status: 500 });
   }
 }

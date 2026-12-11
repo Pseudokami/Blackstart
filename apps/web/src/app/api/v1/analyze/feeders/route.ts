@@ -5,7 +5,8 @@ import { disaggregateFeedersFallback, parseHardenedEcCsv } from "@/lib/domain-en
 import { getServerEnv } from "@/lib/env";
 import { ERC_CAP_CLUSTER_3_PCT, MAX_CSV_UPLOAD_BYTES } from "@/lib/ph-format";
 import { PARTNER_ECS, type ElectricCooperativeProfile } from "@/lib/ph-grid-data";
-import { hashConsumerAccount } from "@/lib/privacy";
+import { recordAuditEvent, saveIngestBatch } from "@/lib/persistence";
+import { computePayloadDigest, hashConsumerAccount } from "@/lib/privacy";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 import {
   FeederAnalysisResponseSchema,
@@ -125,7 +126,8 @@ export async function POST(request: Request): Promise<NextResponse> {
         );
       }
 
-      const csvText = new TextDecoder("utf-8").decode(await file.arrayBuffer());
+      const fileBytes = new Uint8Array(await file.arrayBuffer());
+      const csvText = new TextDecoder("utf-8").decode(fileBytes);
       const parsedCsv = parseHardenedEcCsv(csvText);
 
       const hashedAccounts: HashedMeteringRecord[] = [];
@@ -177,7 +179,32 @@ export async function POST(request: Request): Promise<NextResponse> {
         mapped_columns: parsedCsv.mappedColumns,
       });
 
-      return NextResponse.json(responsePayload, { status: 200 });
+      // Persist the batch and its hashed records (RA 10173: no raw account numbers are stored).
+      const stored = await saveIngestBatch({
+        organizationId,
+        filename: file.name || "upload.csv",
+        byteSize: file.size,
+        sanitizedCellCount: parsedCsv.sanitizedCellCount,
+        dataConfidenceScore: parsedCsv.dataConfidenceScore,
+        sha256Digest: computePayloadDigest(fileBytes),
+        records: hashedAccounts,
+      });
+      await recordAuditEvent({
+        organizationId,
+        actorUserId: session.sub,
+        eventType: "ingest.csv",
+        ipAddress: getClientIp(request),
+      });
+
+      return NextResponse.json(
+        {
+          ...responsePayload,
+          storage: stored.stored ? "postgres" : "memory",
+          ingest_batch_id: stored.batchId,
+          stored_record_count: stored.recordCount,
+        },
+        { status: 200 },
+      );
     }
 
     const rawBody: unknown = await request.json();

@@ -27,6 +27,8 @@ import {
 } from "@/lib/ph-format";
 import { BLACKSTART_ROLES, useBlackstartRbac, type BlackstartRole } from "@/lib/rbac";
 import { AntigravityGridCanvas } from "@/components/AntigravityGridCanvas";
+import { RevealOnScroll } from "@/components/RevealOnScroll";
+import { DatabaseBadge } from "@/components/DatabaseBadge";
 
 const WORKSPACE_LINKS = [
   { href: "/dashboard/macro-shield", label: "Macro Shield", sub: "Pax Silica & Monte Carlo", icon: ShieldAlert },
@@ -60,6 +62,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   if (isPublicRoute) {
     return (
       <div className="relative min-h-screen bg-page text-text-primary">
+        <RevealOnScroll />
         <div className="fixed inset-0 z-0 opacity-40 print:hidden">
           <AntigravityGridCanvas mode="backdrop" showControls={false} />
         </div>
@@ -145,6 +148,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="relative flex min-h-screen bg-page text-text-primary">
+      <RevealOnScroll />
       <div className="fixed inset-0 z-0 opacity-25 print:hidden">
         <AntigravityGridCanvas mode="backdrop" showControls={false} />
       </div>
@@ -256,6 +260,8 @@ export function AppShell({ children }: { children: ReactNode }) {
               <span className="tabular-nums-mono hidden text-sm text-text-muted sm:inline">
                 {manilaClock}
               </span>
+
+              {user !== null && <DatabaseBadge />}
             </div>
 
             <div className="flex items-center gap-3">
