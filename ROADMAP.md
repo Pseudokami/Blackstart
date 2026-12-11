@@ -41,7 +41,7 @@ Legend: `[x]` done · `[ ]` to do · `[~]` partly done, see the note
 
 ### A5. Ship it
 - [x] `README.md`: what it is, how to run it, the demo login, the architecture, and which parts are demo-grade
-- [ ] Re-run all checks, then commit and push to `Pseudokami/Blackstart`. **Don't commit the memos, the PDFs or `.env.local`**
+- [x] Re-run all checks, then commit and push to `Pseudokami/Blackstart`. **Don't commit the memos, the PDFs or `.env.local`**
 - [ ] Optional: deploy to Vercel (needs the team's Vercel login)
 
 ---
