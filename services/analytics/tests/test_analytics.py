@@ -135,3 +135,28 @@ def test_macro_stress_pax_silica_0_vs_100_pct_tap() -> None:
     assert high_body["safe_capex_ceiling_php"] < low_body["safe_capex_ceiling_php"]
     assert high_body["grid_alert_status"] in ("YELLOW ALERT", "RED ALERT")
     assert high_body["ilp_dispatch_advisory_mw"] > 0.0
+
+
+def test_macro_stress_pax_silica_5000_mw_high_estimate() -> None:
+    base = {
+        "fuel_shock_pct": 25.0,
+        "pax_silica_grid_tap_pct": 100.0,
+        "el_nino_hydro_derating_pct": 15.0,
+        "psa_hedging_coverage_pct": 75.0,
+        "iterations": 1000,
+        "seed": 42,
+    }
+    spec_resp = client.post("/simulate/macro-stress", json=base)
+    high_resp = client.post(
+        "/simulate/macro-stress", json={**base, "pax_silica_peak_demand_mw": 5000.0}
+    )
+
+    assert spec_resp.status_code == 200
+    assert high_resp.status_code == 200
+    spec_body = spec_resp.json()
+    high_body = high_resp.json()
+
+    assert spec_body["pax_silica_draw_mw"] == 3000.0
+    assert high_body["pax_silica_draw_mw"] == 5000.0
+    assert high_body["projected_reserve_margin_mw"] < spec_body["projected_reserve_margin_mw"]
+    assert high_body["safe_capex_ceiling_php"] <= spec_body["safe_capex_ceiling_php"]

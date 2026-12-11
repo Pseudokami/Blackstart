@@ -4,12 +4,15 @@ export interface ElectricCooperativeProfile {
   ecCode: string;
   ecName: string;
   province: string;
-  ercCluster: "Cluster 3" | "Cluster 4";
+  ercCluster: "Cluster 1" | "Cluster 2" | "Cluster 3";
   ercCapPct: number;
   blendedCostPhpKwh: number;
   baselineDslPct: number;
   dataConfidenceScore: number;
   substation: string;
+  /** Approximate substation location (decimal degrees, WGS84) for the feeder map. */
+  substationLat: number;
+  substationLon: number;
 }
 
 export interface CapitalTrancheMilestone {
@@ -23,6 +26,10 @@ export interface CapitalTrancheMilestone {
   rolling3MoDslPct: number;
   dataConfidenceScore: number;
   minConfidenceScore: number;
+  /** Billed-vs-collected revenue ratio (synthetic demo figure). */
+  collectionEfficiencyPct: number;
+  /** Contracted collection floor; team assumption pending JV term sheet. */
+  minCollectionEfficiencyPct: number;
   annualRecoverablePhp: number;
 }
 
@@ -40,12 +47,14 @@ export const PARTNER_ECS: ReadonlyArray<ElectricCooperativeProfile> = [
     ecCode: "SORECO-II",
     ecName: "Sorsogon II Electric Cooperative",
     province: "Sorsogon",
-    ercCluster: "Cluster 4",
+    ercCluster: "Cluster 2",
     ercCapPct: 10.25,
     blendedCostPhpKwh: 7.85,
     baselineDslPct: 18.8,
     dataConfidenceScore: 91.4,
     substation: "Sorsogon 69kV",
+    substationLat: 12.97,
+    substationLon: 123.99,
   },
   {
     ecCode: "QUEZELCO-I",
@@ -57,6 +66,8 @@ export const PARTNER_ECS: ReadonlyArray<ElectricCooperativeProfile> = [
     baselineDslPct: 16.4,
     dataConfidenceScore: 96.8,
     substation: "Gumaca 69kV",
+    substationLat: 13.92,
+    substationLon: 122.1,
   },
   {
     ecCode: "NEECO-I",
@@ -68,6 +79,8 @@ export const PARTNER_ECS: ReadonlyArray<ElectricCooperativeProfile> = [
     baselineDslPct: 14.2,
     dataConfidenceScore: 97.9,
     substation: "Cabanatuan 69kV",
+    substationLat: 15.49,
+    substationLon: 120.97,
   },
 ];
 
@@ -112,6 +125,8 @@ export const JV_CAPITAL_TRANCHES: ReadonlyArray<CapitalTrancheMilestone> = [
     rolling3MoDslPct: 18.6,
     dataConfidenceScore: 91.4,
     minConfidenceScore: 95.0,
+    collectionEfficiencyPct: 88.7,
+    minCollectionEfficiencyPct: 95.0,
     annualRecoverablePhp: 148_500_000,
   },
   {
@@ -125,6 +140,8 @@ export const JV_CAPITAL_TRANCHES: ReadonlyArray<CapitalTrancheMilestone> = [
     rolling3MoDslPct: 18.6,
     dataConfidenceScore: 91.4,
     minConfidenceScore: 95.0,
+    collectionEfficiencyPct: 88.7,
+    minCollectionEfficiencyPct: 95.0,
     annualRecoverablePhp: 312_000_000,
   },
   {
@@ -132,12 +149,14 @@ export const JV_CAPITAL_TRANCHES: ReadonlyArray<CapitalTrancheMilestone> = [
     ecCode: "SORECO-II",
     ecName: "Sorsogon II Electric Cooperative",
     trancheNumber: 3,
-    milestoneName: "Tranche 3: ERC Cluster 4 Cap Compliance Bonus",
+    milestoneName: "Tranche 3: ERC Cluster 2 Cap Compliance Bonus",
     allocatedPhp: 210_000_000,
     targetDslPct: 10.25,
     rolling3MoDslPct: 18.6,
     dataConfidenceScore: 91.4,
     minConfidenceScore: 95.0,
+    collectionEfficiencyPct: 88.7,
+    minCollectionEfficiencyPct: 95.0,
     annualRecoverablePhp: 445_000_000,
   },
   {
@@ -151,6 +170,8 @@ export const JV_CAPITAL_TRANCHES: ReadonlyArray<CapitalTrancheMilestone> = [
     rolling3MoDslPct: 16.1,
     dataConfidenceScore: 96.8,
     minConfidenceScore: 95.0,
+    collectionEfficiencyPct: 96.2,
+    minCollectionEfficiencyPct: 95.0,
     annualRecoverablePhp: 134_200_000,
   },
   {
@@ -164,6 +185,8 @@ export const JV_CAPITAL_TRANCHES: ReadonlyArray<CapitalTrancheMilestone> = [
     rolling3MoDslPct: 16.1,
     dataConfidenceScore: 96.8,
     minConfidenceScore: 95.0,
+    collectionEfficiencyPct: 96.2,
+    minCollectionEfficiencyPct: 95.0,
     annualRecoverablePhp: 288_400_000,
   },
   {
@@ -177,6 +200,8 @@ export const JV_CAPITAL_TRANCHES: ReadonlyArray<CapitalTrancheMilestone> = [
     rolling3MoDslPct: 13.9,
     dataConfidenceScore: 97.9,
     minConfidenceScore: 95.0,
+    collectionEfficiencyPct: 97.4,
+    minCollectionEfficiencyPct: 95.0,
     annualRecoverablePhp: 118_900_000,
   },
   {
@@ -190,6 +215,8 @@ export const JV_CAPITAL_TRANCHES: ReadonlyArray<CapitalTrancheMilestone> = [
     rolling3MoDslPct: 13.9,
     dataConfidenceScore: 97.9,
     minConfidenceScore: 95.0,
+    collectionEfficiencyPct: 97.4,
+    minCollectionEfficiencyPct: 95.0,
     annualRecoverablePhp: 256_000_000,
   },
 ];

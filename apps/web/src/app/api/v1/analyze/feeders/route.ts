@@ -3,7 +3,8 @@ import { z } from "zod";
 import { getServerSession, verifyCsrfAndOrigin } from "@/lib/auth";
 import { disaggregateFeedersFallback, parseHardenedEcCsv } from "@/lib/domain-engines";
 import { getServerEnv } from "@/lib/env";
-import { MAX_CSV_UPLOAD_BYTES } from "@/lib/ph-format";
+import { ERC_CAP_CLUSTER_3_PCT, MAX_CSV_UPLOAD_BYTES } from "@/lib/ph-format";
+import { PARTNER_ECS, type ElectricCooperativeProfile } from "@/lib/ph-grid-data";
 import { hashConsumerAccount } from "@/lib/privacy";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 import {
@@ -18,6 +19,19 @@ const JsonFeederBatchSchema = z.object({
   contracted_target_dsl_pct: z.number().positive().max(30).default(12.5),
   feeders: z.array(FeederTelemetryInputSchema).min(1).max(500),
 });
+
+const PORTFOLIO_AVG_BLENDED_COST_PHP_KWH = Number(
+  (PARTNER_ECS.reduce((acc, ec) => acc + ec.blendedCostPhpKwh, 0) / PARTNER_ECS.length).toFixed(4),
+);
+
+/** Match a feeder code such as "SORECO-II-FDR-03" or "SORECO-FDR-01" to its partner EC. */
+function resolvePartnerEc(feederCode: string): ElectricCooperativeProfile | undefined {
+  const normalized = feederCode.trim().toUpperCase();
+  return (
+    PARTNER_ECS.find((ec) => normalized.startsWith(`${ec.ecCode}-`)) ??
+    PARTNER_ECS.find((ec) => normalized.startsWith(`${ec.ecCode.split("-")[0] ?? ec.ecCode}-`))
+  );
+}
 
 async function callFastApiOrFallback(payload: {
   organization_id: string;
@@ -119,13 +133,12 @@ export async function POST(request: Request): Promise<NextResponse> {
 
       for (const row of parsedCsv.rows) {
         const accountHash = hashConsumerAccount(row.accountNumber, organizationId);
-        const ecCode = row.feederCode.startsWith("SORECO")
-          ? "SORECO-II"
-          : row.feederCode.startsWith("QUEZELCO")
-            ? "QUEZELCO-I"
-            : "NEECO-I";
-        const ercCapPct = ecCode === "SORECO-II" ? 10.25 : 8.25;
-        const costPhp = ecCode === "SORECO-II" ? 7.85 : ecCode === "QUEZELCO-I" ? 7.62 : 7.48;
+        const ecProfile = resolvePartnerEc(row.feederCode);
+        const ecCode = ecProfile?.ecCode ?? "UNMAPPED";
+        // Unmapped feeders are judged against the strictest ERC cap (Cluster 3) and the
+        // portfolio's average blended cost, so an unknown EC is never under-reported.
+        const ercCapPct = ecProfile?.ercCapPct ?? ERC_CAP_CLUSTER_3_PCT;
+        const costPhp = ecProfile?.blendedCostPhpKwh ?? PORTFOLIO_AVG_BLENDED_COST_PHP_KWH;
 
         hashedAccounts.push({
           account_hash: accountHash,

@@ -42,6 +42,8 @@ services:
     environment:
       DATABASE_URL: postgresql://postgres:postgres@postgres:5432/blackstart
       BLACKSTART_TENANT_SALT: ${BLACKSTART_TENANT_SALT:-blackstart-local-dev-salt}
+      # `next start` runs in production mode, which refuses to sign sessions without a >= 32-char secret.
+      BLACKSTART_SESSION_SECRET: ${BLACKSTART_SESSION_SECRET:-blackstart-local-docker-session-secret-change-me}
       ANALYTICS_SERVICE_URL: http://analytics:8000
       NEXT_PUBLIC_APP_NAME: Blackstart
       TZ: Asia/Manila

@@ -56,6 +56,8 @@ export const FeederAnalysisResponseSchema = z.object({
 export const MacroStressRequestSchema = z.object({
   fuel_shock_pct: z.number().min(-10).max(80).default(18),
   pax_silica_grid_tap_pct: z.number().min(0).max(100).default(35),
+  // Spec PDF: 3 GW; Go-to-Market memo: "several thousand MW, one estimate at least 5,000 MW".
+  pax_silica_peak_demand_mw: z.number().min(1000).max(6000).default(3000),
   el_nino_hydro_derating_pct: z.number().min(0).max(45).default(15),
   psa_hedging_coverage_pct: z.number().min(40).max(95).default(75),
   iterations: z.number().int().min(100).max(5000).default(1000),

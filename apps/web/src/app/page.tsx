@@ -13,7 +13,8 @@ import { AntigravityGridCanvas } from "@/components/AntigravityGridCanvas";
 import { disaggregateFeedersFallback } from "@/lib/domain-engines";
 import {
   ERC_CAP_CLUSTER_3_PCT,
-  ERC_CAP_CLUSTER_4_PCT,
+  ERC_CAP_CLUSTER_1_PCT,
+  ERC_CAP_CLUSTER_2_PCT,
   formatPHPCompact,
   MERALCO_BENCHMARK_DSL_PCT,
   MERALCO_RETAIL_RATE_PHP_KWH,
@@ -251,7 +252,7 @@ export default function ExecutiveEntryPage() {
               </h2>
             </div>
             <p className="tabular-nums-mono text-xs text-text-muted">
-              ERC CLUSTER 3 CAP: {ERC_CAP_CLUSTER_3_PCT}% · CLUSTER 4 CAP: {ERC_CAP_CLUSTER_4_PCT}%
+              ERC DSL CAPS · CLUSTER 1: {ERC_CAP_CLUSTER_1_PCT}% · CLUSTER 2: {ERC_CAP_CLUSTER_2_PCT}% · CLUSTER 3: {ERC_CAP_CLUSTER_3_PCT}%
             </p>
           </div>
 

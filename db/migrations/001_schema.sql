@@ -21,7 +21,7 @@ CREATE TABLE IF NOT EXISTS public.electric_cooperatives (
   ec_code text NOT NULL,
   ec_name text NOT NULL,
   province text NOT NULL,
-  erc_cluster text NOT NULL CHECK (erc_cluster IN ('Cluster 3', 'Cluster 4')),
+  erc_cluster text NOT NULL CHECK (erc_cluster IN ('Cluster 1', 'Cluster 2', 'Cluster 3')),
   erc_dsl_cap_pct numeric(5, 2) NOT NULL CHECK (erc_dsl_cap_pct > 0),
   blended_gen_trans_cost_php numeric(8, 4) NOT NULL CHECK (blended_gen_trans_cost_php > 0),
   data_confidence_score numeric(5, 2) NOT NULL DEFAULT 96.50 CHECK (data_confidence_score >= 0 AND data_confidence_score <= 100),

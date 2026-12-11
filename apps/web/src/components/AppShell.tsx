@@ -7,6 +7,7 @@ import {
   Activity,
   ArrowRight,
   Compass,
+  FileText,
   GitBranch,
   Layers,
   LogOut,
@@ -18,13 +19,20 @@ import {
   X,
 } from "lucide-react";
 import { AntigravityGridCanvas } from "@/components/AntigravityGridCanvas";
-import { formatManilaTimestamp } from "@/lib/ph-format";
+import {
+  ERC_CAP_CLUSTER_1_PCT,
+  ERC_CAP_CLUSTER_2_PCT,
+  ERC_CAP_CLUSTER_3_PCT,
+  formatManilaTimestamp,
+  MERALCO_BENCHMARK_DSL_PCT,
+} from "@/lib/ph-format";
 import { BLACKSTART_ROLES, useBlackstartRbac, type BlackstartRole } from "@/lib/rbac";
 
 const WORKSPACE_LINKS = [
   { href: "/dashboard/macro-shield", label: "Macro Shield", sub: "Pax Silica & Monte Carlo", icon: ShieldAlert },
   { href: "/dashboard/feeders", label: "Feeder Triage", sub: "Isolation Forest & CSV ETL", icon: Activity },
   { href: "/dashboard/tranches", label: "Capital Tranches", sub: "Gate Locks & ROI", icon: GitBranch },
+  { href: "/dashboard/erc-report", label: "ERC Report", sub: "Loss Segregation & Sign-Off", icon: FileText },
   { href: "/field", label: "Field PWA", sub: "Offline IndexedDB Sync", icon: WifiOff },
 ] as const;
 
@@ -137,12 +145,12 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="relative flex min-h-screen bg-obsidian text-text-primary">
-      <div className="fixed inset-0 z-0 opacity-45">
+      <div className="fixed inset-0 z-0 opacity-45 print:hidden">
         <AntigravityGridCanvas mode="backdrop" showControls={false} />
       </div>
 
       {/* Desktop Left Sidebar Rail */}
-      <aside className="relative z-20 hidden w-68 shrink-0 flex-col justify-between border-r border-[rgba(148,163,184,0.14)] bg-obsidian/88 p-5 backdrop-blur-xl lg:flex">
+      <aside className="relative z-20 hidden w-68 print:hidden! shrink-0 flex-col justify-between border-r border-[rgba(148,163,184,0.14)] bg-obsidian/88 p-5 backdrop-blur-xl lg:flex">
         <div className="space-y-7">
           <Link href="/" className="flex items-center gap-3 px-1">
             <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-cyan-live/45 bg-cyan-live/12 text-cyan-live">
@@ -223,7 +231,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       {/* Main Workspace Area */}
       <div className="relative z-10 flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-20 border-b border-[rgba(148,163,184,0.12)] bg-obsidian/80 backdrop-blur-xl">
+        <header className="sticky top-0 z-20 border-b print:hidden border-[rgba(148,163,184,0.12)] bg-obsidian/80 backdrop-blur-xl">
           <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5 lg:px-10">
             <div className="flex items-center gap-3">
               <button
@@ -251,8 +259,12 @@ export function AppShell({ children }: { children: ReactNode }) {
             </div>
 
             <div className="flex items-center gap-3">
-              <label htmlFor="rbac-role-select" className="sr-only">
-                Active Governance View
+              <label
+                htmlFor="rbac-role-select"
+                className="hidden font-mono text-[11px] text-text-muted sm:inline"
+                title="Previews another role's workspace. Server permissions always follow your signed-in role."
+              >
+                VIEW AS
               </label>
               <select
                 id="rbac-role-select"
@@ -277,7 +289,8 @@ export function AppShell({ children }: { children: ReactNode }) {
                   {currentRoleMeta.scopeSummary}
                 </span>
                 <span className="tabular-nums-mono text-[11px]">
-                  ERC BENCHMARK: 5.72% · CLUSTER 3: 8.25% · CLUSTER 4: 10.25%
+                  MERALCO DSL: {MERALCO_BENCHMARK_DSL_PCT}% · ERC CAPS C1: {ERC_CAP_CLUSTER_1_PCT}% · C2:{" "}
+                  {ERC_CAP_CLUSTER_2_PCT}% · C3: {ERC_CAP_CLUSTER_3_PCT}%
                 </span>
               </div>
             </div>

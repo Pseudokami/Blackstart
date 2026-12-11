@@ -78,6 +78,8 @@ class MacroStressRequest(BaseModel):
 
     fuel_shock_pct: float = Field(ge=-10.0, le=80.0, default=18.0)
     pax_silica_grid_tap_pct: float = Field(ge=0.0, le=100.0, default=35.0)
+    # Spec PDF: 3 GW; Go-to-Market memo: several thousand MW, one estimate >= 5,000 MW.
+    pax_silica_peak_demand_mw: float = Field(ge=1000.0, le=6000.0, default=3000.0)
     el_nino_hydro_derating_pct: float = Field(ge=0.0, le=45.0, default=15.0)
     psa_hedging_coverage_pct: float = Field(ge=40.0, le=95.0, default=75.0)
     iterations: int = Field(ge=100, le=5000, default=1000)

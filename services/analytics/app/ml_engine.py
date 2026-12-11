@@ -14,6 +14,9 @@ from app.schemas import (
     MacroStressResponse,
 )
 
+# Drag coefficients were calibrated against a 3 GW Pax Silica draw; larger draws scale linearly.
+PAX_SILICA_REFERENCE_MW = 3000.0
+
 MONTH_LABELS = [
     "Dec 2026",
     "Jan 2027",
@@ -157,7 +160,9 @@ def run_monte_carlo_macro_stress(request: MacroStressRequest) -> MacroStressResp
 
     # Base DU liquidity buffer (PHP 24.5B) & core Luzon reserve margin (2,150 MW)
     base_liquidity_php_b = 24.5
-    pax_silica_draw_mw = 3000.0 * (request.pax_silica_grid_tap_pct / 100.0)
+    pax_silica_draw_mw = request.pax_silica_peak_demand_mw * (
+        request.pax_silica_grid_tap_pct / 100.0
+    )
     hydro_derate_mw = 1350.0 * (request.el_nino_hydro_derating_pct / 100.0)
     unhedged_ratio = 1.0 - (request.psa_hedging_coverage_pct / 100.0)
     fuel_factor = max(0.0, request.fuel_shock_pct) / 100.0
@@ -188,7 +193,7 @@ def run_monte_carlo_macro_stress(request: MacroStressRequest) -> MacroStressResp
     # Monthly working capital drag from unhedged fuel/WESM exposure + grid tightening
     monthly_drag_php_b = (
         unhedged_ratio * (wesm_paths - 5.20) * 0.42
-        + (pax_silica_draw_mw / 3000.0) * 0.34
+        + (pax_silica_draw_mw / PAX_SILICA_REFERENCE_MW) * 0.34
         + (hydro_derate_mw / 1350.0) * 0.22
     )
     cumulative_drag = np.cumsum(np.maximum(0.0, monthly_drag_php_b), axis=1)

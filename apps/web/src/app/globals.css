@@ -150,3 +150,35 @@ dialog::backdrop {
     margin-inline-end: 0.35rem;
   }
 }
+
+/* Print / "Save as PDF": render the ERC report as black-on-white paper. */
+@media print {
+  @page {
+    size: A4 landscape;
+    margin: 12mm;
+  }
+
+  :root {
+    color-scheme: light;
+  }
+
+  html,
+  body,
+  body *:has(.erc-report) {
+    background: #ffffff !important;
+    color: #000000 !important;
+    backdrop-filter: none !important;
+  }
+
+  .erc-report,
+  .erc-report * {
+    color: #000000 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+  }
+
+  .erc-report .table-region {
+    overflow: visible !important;
+  }
+}

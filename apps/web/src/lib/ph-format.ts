@@ -1,7 +1,9 @@
 export const MERALCO_BENCHMARK_DSL_PCT = 5.72;
 export const MERALCO_RETAIL_RATE_PHP_KWH = 12.39;
+// ERC system-loss caps by cooperative cluster (Product & Go-to-Market memos, refs [2][3]).
+export const ERC_CAP_CLUSTER_1_PCT = 12.0;
+export const ERC_CAP_CLUSTER_2_PCT = 10.25;
 export const ERC_CAP_CLUSTER_3_PCT = 8.25;
-export const ERC_CAP_CLUSTER_4_PCT = 10.25;
 export const DEFAULT_ORGANIZATION_ID = "3f2504e0-4f89-11d3-9a0c-0305e82c3301";
 export const MAX_CSV_UPLOAD_BYTES = 10 * 1024 * 1024;
 

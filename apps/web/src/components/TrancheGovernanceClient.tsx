@@ -1,7 +1,8 @@
 "use client";
 
 import { useId, useState } from "react";
-import { Download, Lock, Printer, ShieldCheck } from "lucide-react";
+import Link from "next/link";
+import { Download, FileText, Lock, ShieldCheck } from "lucide-react";
 import { evaluateTrancheGate } from "@/lib/domain-engines";
 import { formatManilaTimestamp, formatPHP, formatPHPCompact } from "@/lib/ph-format";
 import { JV_CAPITAL_TRANCHES } from "@/lib/ph-grid-data";
@@ -14,21 +15,33 @@ export function TrancheGovernanceClient() {
   const [simulatedConfidenceOverride, setSimulatedConfidenceOverride] = useState<number | null>(
     null,
   );
+  const [simulatedCollectionOverride, setSimulatedCollectionOverride] = useState<number | null>(
+    null,
+  );
 
   const evaluatedRows = JV_CAPITAL_TRANCHES.map((tranche) => {
     const effectiveConfidence =
       simulatedConfidenceOverride !== null
         ? simulatedConfidenceOverride
         : tranche.dataConfidenceScore;
+    const effectiveCollection =
+      simulatedCollectionOverride !== null
+        ? simulatedCollectionOverride
+        : tranche.collectionEfficiencyPct;
     const gate = evaluateTrancheGate(
       effectiveConfidence,
       tranche.rolling3MoDslPct,
       tranche.targetDslPct,
       tranche.minConfidenceScore,
+      {
+        collectionEfficiencyPct: effectiveCollection,
+        minCollectionEfficiencyPct: tranche.minCollectionEfficiencyPct,
+      },
     );
     return {
       ...tranche,
       effectiveConfidence,
+      effectiveCollection,
       gate,
     };
   });
@@ -53,6 +66,8 @@ export function TrancheGovernanceClient() {
         targetDslPct: row.targetDslPct,
         rolling3MoDslPct: row.rolling3MoDslPct,
         dataConfidenceScore: row.effectiveConfidence,
+        collectionEfficiencyPct: row.effectiveCollection,
+        minCollectionEfficiencyPct: row.minCollectionEfficiencyPct,
         gateStatus: row.gate.status,
         gateReasons: row.gate.reasons,
       })),
@@ -78,8 +93,9 @@ export function TrancheGovernanceClient() {
             JV Management Contract Milestones &amp; Automated Gate Locks
           </h1>
           <p className="mt-1 text-sm text-text-muted">
-            Programmatically locks provincial CAPEX disbursements when EC Data Confidence &lt; 95%
-            or 3-month rolling DSL misses contracted targets.
+            Programmatically locks provincial CAPEX disbursements when EC Data Confidence &lt; 95%,
+            3-month rolling DSL misses the contracted target, or collection efficiency falls below
+            the contracted floor.
           </p>
         </div>
 
@@ -92,14 +108,13 @@ export function TrancheGovernanceClient() {
             <Download className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Export ERC Audit JSON</span>
           </button>
-          <button
-            type="button"
-            onClick={() => window.print()}
+          <Link
+            href="/dashboard/erc-report"
             className="inline-flex items-center gap-1.5 rounded-lg border border-[rgba(148,163,184,0.2)] bg-surface px-3.5 py-2 font-mono text-xs text-text-primary hover:bg-surface-elevated"
           >
-            <Printer className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Print Summary</span>
-          </button>
+            <FileText className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>ERC Report &amp; Sign-Off (PDF)</span>
+          </Link>
         </div>
       </div>
 
@@ -162,7 +177,10 @@ export function TrancheGovernanceClient() {
           <div className="mt-4 flex flex-wrap gap-2">
             <button
               type="button"
-              onClick={() => setSimulatedConfidenceOverride(null)}
+              onClick={() => {
+                setSimulatedConfidenceOverride(null);
+                setSimulatedCollectionOverride(null);
+              }}
               className="rounded-md border border-[rgba(148,163,184,0.2)] bg-obsidian px-3 py-1.5 font-mono text-xs text-text-primary hover:border-cyan-live"
             >
               Use Live EC Scores
@@ -181,7 +199,17 @@ export function TrancheGovernanceClient() {
             >
               Simulate 97.5% Audit Pass
             </button>
+            <button
+              type="button"
+              onClick={() => setSimulatedCollectionOverride(91.0)}
+              className="rounded-md border border-amber-alert/45 bg-amber-alert/10 px-3 py-1.5 font-mono text-xs text-amber-alert hover:bg-amber-alert/20"
+            >
+              Simulate 91% Collection Shortfall
+            </button>
           </div>
+          <p className="mt-3 font-mono text-[11px] text-text-muted">
+            Gate rule: confidence ≥ 95% · rolling DSL ≤ target · collection efficiency ≥ 95%
+          </p>
         </div>
       </div>
 
@@ -199,6 +227,9 @@ export function TrancheGovernanceClient() {
               className="mb-3 text-left text-sm font-semibold text-text-primary"
             >
               Partner EC Tranche Disbursement Matrix
+              <span className="ml-2 font-mono text-[11px] font-normal text-text-muted">
+                (synthetic demo data)
+              </span>
             </caption>
             <thead>
               <tr className="border-b border-[rgba(148,163,184,0.18)] font-mono text-[11px] text-text-muted">
@@ -207,6 +238,7 @@ export function TrancheGovernanceClient() {
                 <th className="py-2.5 pr-4">ALLOCATION (PHP)</th>
                 <th className="py-2.5 pr-4">ROLLING DSL / TARGET</th>
                 <th className="py-2.5 pr-4">CONFIDENCE</th>
+                <th className="py-2.5 pr-4">COLLECTION</th>
                 <th className="py-2.5 pr-4">GATE STATUS</th>
                 <th className="py-2.5">RULE EVALUATION</th>
               </tr>
@@ -231,6 +263,9 @@ export function TrancheGovernanceClient() {
                   </td>
                   <td data-label="Confidence" className="tabular-nums-mono py-2.5 pr-4">
                     {row.effectiveConfidence.toFixed(1)}%
+                  </td>
+                  <td data-label="Collection" className="tabular-nums-mono py-2.5 pr-4">
+                    {row.effectiveCollection.toFixed(1)}%
                   </td>
                   <td data-label="Gate" className="py-2.5 pr-4 font-mono">
                     {row.gate.status === "RELEASED" ? (

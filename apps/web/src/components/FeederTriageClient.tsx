@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useState, type DragEvent, type FormEvent } from "react";
 import { Download, FileSpreadsheet, Lock, ShieldCheck, Upload } from "lucide-react";
+import { FeederBleedMap } from "@/components/FeederBleedMap";
 import { getCsrfHeaders } from "@/lib/csrf-client";
 import { disaggregateFeedersFallback } from "@/lib/domain-engines";
 import { DEFAULT_ORGANIZATION_ID, formatPHP, MAX_CSV_UPLOAD_BYTES } from "@/lib/ph-format";
@@ -291,6 +292,8 @@ export function FeederTriageClient() {
           )}
         </div>
       </form>
+
+      <FeederBleedMap feeders={analysis.feeders} />
 
       {/* Responsive Feeder Loss Disaggregation Table */}
       <div className="rounded-xl border border-[rgba(148,163,184,0.14)] bg-surface/90 p-5 backdrop-blur">

@@ -20,6 +20,7 @@ import { MacroStressResponseSchema, type MacroStressResponse } from "@/lib/schem
 const INITIAL_PARAMS = {
   fuel_shock_pct: 18,
   pax_silica_grid_tap_pct: 35,
+  pax_silica_peak_demand_mw: 3000,
   el_nino_hydro_derating_pct: 15,
   psa_hedging_coverage_pct: 75,
   iterations: 1000,
@@ -35,6 +36,7 @@ export function MacroShieldClient() {
 
   const [fuelShockPct, setFuelShockPct] = useState(INITIAL_PARAMS.fuel_shock_pct);
   const [paxSilicaTapPct, setPaxSilicaTapPct] = useState(INITIAL_PARAMS.pax_silica_grid_tap_pct);
+  const [paxSilicaPeakMw, setPaxSilicaPeakMw] = useState(INITIAL_PARAMS.pax_silica_peak_demand_mw);
   const [hydroDeratePct, setHydroDeratePct] = useState(INITIAL_PARAMS.el_nino_hydro_derating_pct);
   const [psaHedgingPct, setPsaHedgingPct] = useState(INITIAL_PARAMS.psa_hedging_coverage_pct);
   const isMounted = useSyncExternalStore(
@@ -58,6 +60,7 @@ export function MacroShieldClient() {
           body: JSON.stringify({
             fuel_shock_pct: fuelShockPct,
             pax_silica_grid_tap_pct: paxSilicaTapPct,
+            pax_silica_peak_demand_mw: paxSilicaPeakMw,
             el_nino_hydro_derating_pct: hydroDeratePct,
             psa_hedging_coverage_pct: psaHedgingPct,
             iterations: 1000,
@@ -78,6 +81,7 @@ export function MacroShieldClient() {
           runDeterministicMacroStress({
             fuel_shock_pct: fuelShockPct,
             pax_silica_grid_tap_pct: paxSilicaTapPct,
+            pax_silica_peak_demand_mw: paxSilicaPeakMw,
             el_nino_hydro_derating_pct: hydroDeratePct,
             psa_hedging_coverage_pct: psaHedgingPct,
             iterations: 1000,
@@ -93,7 +97,7 @@ export function MacroShieldClient() {
       window.clearTimeout(timer);
       controller.abort();
     };
-  }, [fuelShockPct, paxSilicaTapPct, hydroDeratePct, psaHedgingPct]);
+  }, [fuelShockPct, paxSilicaTapPct, paxSilicaPeakMw, hydroDeratePct, psaHedgingPct]);
 
   const alertStyles =
     result.grid_alert_status === "RED ALERT"
@@ -114,7 +118,7 @@ export function MacroShieldClient() {
           </h1>
           <p className="mt-1 text-sm text-text-muted">
             Balances rural EC turnaround tranches against core DU liquidity under LNG/coal shocks
-            and the New Clark City 3 GW Pax Silica mega-load draw.
+            and the New Clark City Pax Silica mega-load draw (3–5 GW scenarios).
           </p>
         </div>
 
@@ -203,10 +207,10 @@ export function MacroShieldClient() {
             <div>
               <div className="flex justify-between text-xs">
                 <label htmlFor="slider-pax" className="font-medium text-text-primary">
-                  Pax Silica (New Clark City 3 GW) Luzon Grid Tap (%)
+                  Pax Silica (New Clark City) Luzon Grid Tap (%)
                 </label>
                 <span className="tabular-nums-mono text-amber-alert">
-                  {paxSilicaTapPct}% ({Math.round((3000 * paxSilicaTapPct) / 100)} MW)
+                  {paxSilicaTapPct}% ({Math.round((paxSilicaPeakMw * paxSilicaTapPct) / 100)} MW)
                 </span>
               </div>
               <input
@@ -220,8 +224,32 @@ export function MacroShieldClient() {
                 className="mt-2 w-full accent-[#22D3EE]"
               />
               <p className="mt-1 text-[11px] text-text-muted">
-                0% = 100% on-site BCDA dedicated generation · 100% = full 3,000 MW Luzon draw.
+                0% = 100% on-site BCDA dedicated generation · 100% = full{" "}
+                {paxSilicaPeakMw.toLocaleString("en-PH")} MW Luzon draw.
               </p>
+              <fieldset className="mt-2.5">
+                <legend className="text-[11px] text-text-muted">Pax Silica peak demand scenario</legend>
+                <div className="mt-1.5 flex flex-wrap gap-2">
+                  {[
+                    { mw: 3000, label: "3,000 MW · product spec" },
+                    { mw: 5000, label: "5,000 MW · high estimate (GTM memo)" },
+                  ].map((option) => (
+                    <button
+                      key={option.mw}
+                      type="button"
+                      aria-pressed={paxSilicaPeakMw === option.mw}
+                      onClick={() => setPaxSilicaPeakMw(option.mw)}
+                      className={
+                        paxSilicaPeakMw === option.mw
+                          ? "rounded-md border border-amber-alert/60 bg-amber-alert/15 px-2.5 py-1 font-mono text-[11px] text-amber-alert"
+                          : "rounded-md border border-[rgba(148,163,184,0.2)] bg-obsidian px-2.5 py-1 font-mono text-[11px] text-text-muted hover:text-text-primary"
+                      }
+                    >
+                      {option.label}
+                    </button>
+                  ))}
+                </div>
+              </fieldset>
             </div>
 
             <div>

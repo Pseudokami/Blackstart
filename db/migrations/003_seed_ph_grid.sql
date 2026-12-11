@@ -42,7 +42,7 @@ BEGIN
     id, organization_id, ec_code, ec_name, province, erc_cluster,
     erc_dsl_cap_pct, blended_gen_trans_cost_php, data_confidence_score
   ) VALUES
-    (v_ec_soreco, v_org_id, 'SORECO-II', 'Sorsogon II Electric Cooperative', 'Sorsogon', 'Cluster 4', 10.25, 7.8500, 91.40),
+    (v_ec_soreco, v_org_id, 'SORECO-II', 'Sorsogon II Electric Cooperative', 'Sorsogon', 'Cluster 2', 10.25, 7.8500, 91.40),
     (v_ec_quezelco, v_org_id, 'QUEZELCO-I', 'Quezon I Electric Cooperative', 'Quezon', 'Cluster 3', 8.25, 7.6200, 96.80),
     (v_ec_neeco, v_org_id, 'NEECO-I', 'Nueva Ecija I Electric Cooperative', 'Nueva Ecija', 'Cluster 3', 8.25, 7.4800, 97.90)
   ON CONFLICT (organization_id, ec_code) DO NOTHING;
@@ -97,7 +97,7 @@ BEGIN
   ) VALUES
     (v_org_id, v_ec_soreco, 1, 'Tranche 1: Automated Metering & GIS Audit', 180000000.00, 17.50, 18.60, 95.00, 'GATE_LOCKED'),
     (v_org_id, v_ec_soreco, 2, 'Tranche 2: 13.2kV Conductor Reconductor & Reclosing', 420000000.00, 13.00, 18.60, 95.00, 'GATE_LOCKED'),
-    (v_org_id, v_ec_soreco, 3, 'Tranche 3: ERC Cluster 4 Cap Compliance Bonus', 210000000.00, 10.25, 18.60, 95.00, 'PENDING_AUDIT'),
+    (v_org_id, v_ec_soreco, 3, 'Tranche 3: ERC Cluster 2 Cap Compliance Bonus', 210000000.00, 10.25, 18.60, 95.00, 'PENDING_AUDIT'),
     (v_org_id, v_ec_quezelco, 1, 'Tranche 1: Automated Metering & GIS Audit', 145000000.00, 16.50, 16.10, 95.00, 'RELEASED'),
     (v_org_id, v_ec_quezelco, 2, 'Tranche 2: Substation Capacitor Banks & Pilferage Sweep', 360000000.00, 12.00, 16.10, 95.00, 'GATE_LOCKED'),
     (v_org_id, v_ec_quezelco, 3, 'Tranche 3: ERC Cluster 3 Cap Compliance Bonus', 190000000.00, 8.25, 16.10, 95.00, 'PENDING_AUDIT'),

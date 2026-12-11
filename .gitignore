@@ -21,3 +21,9 @@ services/analytics/.venv/
 # OS / editor artifacts
 .DS_Store
 Thumbs.db
+
+# Team business documents (memos, pitch PDFs): never commit
+/*.pdf
+/*.docx
+/*.doc
+/*.pptx

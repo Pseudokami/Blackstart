@@ -241,6 +241,7 @@ export function evaluateTrancheGate(
   rolling3MoDslPct: number,
   targetDslPct: number,
   minConfidenceScore = 95.0,
+  collection?: { collectionEfficiencyPct: number; minCollectionEfficiencyPct: number },
 ): TrancheGateEvaluation {
   const reasons: string[] = [];
   if (dataConfidenceScore < minConfidenceScore) {
@@ -251,6 +252,14 @@ export function evaluateTrancheGate(
   if (rolling3MoDslPct > targetDslPct) {
     reasons.push(
       `3-Mo Rolling DSL ${rolling3MoDslPct.toFixed(2)}% > ${targetDslPct.toFixed(2)}% milestone target`,
+    );
+  }
+  if (
+    collection !== undefined &&
+    collection.collectionEfficiencyPct < collection.minCollectionEfficiencyPct
+  ) {
+    reasons.push(
+      `Collection Efficiency ${collection.collectionEfficiencyPct.toFixed(1)}% < ${collection.minCollectionEfficiencyPct.toFixed(1)}% contracted floor`,
     );
   }
   return {
@@ -352,9 +361,12 @@ const MONTH_LABELS = [
 
 const SEASONAL_PEAK_MW = [0, 60, 180, 420, 640, 690, 460, 210, 150, 110, 80, 40] as const;
 
+/** Drag coefficients were calibrated against a 3 GW Pax Silica draw; larger draws scale linearly. */
+const PAX_SILICA_REFERENCE_MW = 3000;
+
 export function runDeterministicMacroStress(input: MacroStressRequest): MacroStressResponse {
   const baseLiquidityPhpB = 24.5;
-  const paxSilicaDrawMw = 3000 * (input.pax_silica_grid_tap_pct / 100);
+  const paxSilicaDrawMw = input.pax_silica_peak_demand_mw * (input.pax_silica_grid_tap_pct / 100);
   const hydroDerateMw = 1350 * (input.el_nino_hydro_derating_pct / 100);
   const unhedgedRatio = 1 - input.psa_hedging_coverage_pct / 100;
   const fuelFactor = Math.max(0, input.fuel_shock_pct) / 100;
@@ -371,7 +383,7 @@ export function runDeterministicMacroStress(input: MacroStressRequest): MacroStr
 
     const monthlyDrag =
       unhedgedRatio * (wesmPrice - 5.2) * 0.42 +
-      (paxSilicaDrawMw / 3000) * 0.34 +
+      (paxSilicaDrawMw / PAX_SILICA_REFERENCE_MW) * 0.34 +
       (hydroDerateMw / 1350) * 0.22;
     cumulativeDrag += Math.max(0, monthlyDrag);
 

@@ -46,10 +46,22 @@ describe("Blackstart Domain & Security Engines", () => {
     expect(evaluateTrancheGate(96.8, 11.4, 12.0, 95.0).status).toBe("RELEASED");
   });
 
+  it("locks tranche disbursement when collection efficiency falls below the contracted floor", () => {
+    const passing = { collectionEfficiencyPct: 96.2, minCollectionEfficiencyPct: 95.0 };
+    const failing = { collectionEfficiencyPct: 88.7, minCollectionEfficiencyPct: 95.0 };
+
+    expect(evaluateTrancheGate(96.8, 11.4, 12.0, 95.0, passing).status).toBe("RELEASED");
+    const locked = evaluateTrancheGate(96.8, 11.4, 12.0, 95.0, failing);
+    expect(locked.status).toBe("GATE_LOCKED");
+    expect(locked.reasons).toHaveLength(1);
+    expect(locked.reasons[0]).toContain("Collection Efficiency");
+  });
+
   it("reduces reserve margin and safe CAPEX ceiling under 100% Pax Silica grid tap", () => {
     const offGrid = runDeterministicMacroStress({
       fuel_shock_pct: 25,
       pax_silica_grid_tap_pct: 0,
+      pax_silica_peak_demand_mw: 3000,
       el_nino_hydro_derating_pct: 15,
       psa_hedging_coverage_pct: 75,
       iterations: 1000,
@@ -58,6 +70,16 @@ describe("Blackstart Domain & Security Engines", () => {
     const fullGridTap = runDeterministicMacroStress({
       fuel_shock_pct: 25,
       pax_silica_grid_tap_pct: 100,
+      pax_silica_peak_demand_mw: 3000,
+      el_nino_hydro_derating_pct: 15,
+      psa_hedging_coverage_pct: 75,
+      iterations: 1000,
+      seed: 42,
+    });
+    const highEstimate = runDeterministicMacroStress({
+      fuel_shock_pct: 25,
+      pax_silica_grid_tap_pct: 100,
+      pax_silica_peak_demand_mw: 5000,
       el_nino_hydro_derating_pct: 15,
       psa_hedging_coverage_pct: 75,
       iterations: 1000,
@@ -65,6 +87,9 @@ describe("Blackstart Domain & Security Engines", () => {
     });
 
     expect(fullGridTap.pax_silica_draw_mw).toBe(3000);
+    expect(highEstimate.pax_silica_draw_mw).toBe(5000);
+    expect(highEstimate.safe_capex_ceiling_php).toBeLessThanOrEqual(fullGridTap.safe_capex_ceiling_php);
+    expect(highEstimate.projected_reserve_margin_mw).toBeLessThan(fullGridTap.projected_reserve_margin_mw);
     expect(fullGridTap.projected_reserve_margin_mw).toBeLessThan(offGrid.projected_reserve_margin_mw);
     expect(fullGridTap.safe_capex_ceiling_php).toBeLessThan(offGrid.safe_capex_ceiling_php);
     expect(fullGridTap.grid_alert_status).not.toBe("NORMAL");
