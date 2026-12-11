@@ -107,9 +107,9 @@ export function MacroShieldClient() {
         : "border-pass/45 bg-pass/10 text-pass";
 
   return (
-    <section aria-labelledby={headingId} className="space-y-6">
-      <div className="module-header flex flex-col justify-between gap-4 border-b border-[rgba(236,230,218,0.14)] pb-6 sm:flex-row sm:items-center">
-        <div>
+    <section aria-labelledby={headingId} data-reveal-group="" className="space-y-6">
+      <div className="module-header flex flex-col items-center gap-5 border-b border-[rgba(236,230,218,0.14)] pb-9 text-center">
+        <div className="mx-auto max-w-3xl">
           <span className="text-xs tracking-[0.06em] text-accent">
             MODULE B · EXECUTIVE MACRO &amp; PAX SILICA STRESS SANDBOX
           </span>
@@ -122,7 +122,7 @@ export function MacroShieldClient() {
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center justify-center gap-2">
           <span className="tabular-nums-mono border border-[rgba(236,230,218,0.18)] bg-surface px-3 py-1.5 text-xs text-text-muted">
             {loading ? "SIMULATING..." : `${result.iterations.toLocaleString()} MONTE CARLO PATHS`}
           </span>

@@ -83,9 +83,9 @@ export function TrancheGovernanceClient() {
   }
 
   return (
-    <section aria-labelledby={headingId} className="space-y-6">
-      <div className="module-header flex flex-col justify-between gap-4 border-b border-[rgba(236,230,218,0.14)] pb-6 sm:flex-row sm:items-center">
-        <div>
+    <section aria-labelledby={headingId} data-reveal-group="" className="space-y-6">
+      <div className="module-header flex flex-col items-center gap-5 border-b border-[rgba(236,230,218,0.14)] pb-9 text-center">
+        <div className="mx-auto max-w-3xl">
           <span className="text-xs tracking-[0.06em] text-accent">
             MODULE D · PERFORMANCE-GATED CAPITAL TRANCHE GOVERNANCE
           </span>
@@ -99,7 +99,7 @@ export function TrancheGovernanceClient() {
           </p>
         </div>
 
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap justify-center gap-2">
           <button
             type="button"
             onClick={handleExportErcReport}

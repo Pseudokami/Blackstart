@@ -69,12 +69,12 @@ body {
 .module-header::after {
   content: "";
   position: absolute;
-  left: 0;
+  left: 50%;
   bottom: -4px;
   width: 7px;
   height: 7px;
   background: var(--color-accent);
-  transform: rotate(45deg);
+  transform: translateX(-50%) rotate(45deg);
 }
 
 .visually-hidden {
@@ -116,6 +116,38 @@ dialog::backdrop {
 
   .interactive-lift:hover {
     border-color: rgba(214, 185, 119, 0.5);
+  }
+}
+
+/*
+ * Scroll reveal (see components/RevealOnScroll.tsx): elements rise and fade into place as
+ * they enter the viewport, staggered within a group. Only applies with scripting on and
+ * motion allowed; otherwise everything is simply visible. Hover transitions stay instant.
+ */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  [data-reveal] {
+    opacity: 0;
+    transform: translate3d(0, 36px, 0);
+    transition-property: opacity, transform, border-color, background-color, color;
+    transition-duration: 900ms, 1100ms, 220ms, 220ms, 220ms;
+    transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1), cubic-bezier(0.16, 1, 0.3, 1), ease, ease, ease;
+    transition-delay: var(--reveal-delay, 0ms), var(--reveal-delay, 0ms), 0ms, 0ms, 0ms;
+  }
+
+  [data-reveal="left"] {
+    transform: translate3d(-48px, 0, 0);
+  }
+
+  [data-reveal][data-revealed] {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media print {
+  [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
   }
 }
 

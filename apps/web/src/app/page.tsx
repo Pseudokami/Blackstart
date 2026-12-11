@@ -84,10 +84,10 @@ export default function ExecutiveEntryPage() {
       <section className="relative flex min-h-[80vh] items-center overflow-hidden border-b border-[rgba(236,230,218,0.12)]">
         <AntigravityGridCanvas mode="hero" showControls={true} />
         {/* Fade the grid out behind the headline so text never sits on moving lines. */}
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-linear-to-r from-page via-page/85 to-page/10" />
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_62%_58%_at_50%_50%,rgba(24,25,28,0.96)_0%,rgba(24,25,28,0.8)_55%,rgba(24,25,28,0.2)_100%)]" />
 
         <div className="relative z-10 mx-auto w-full max-w-7xl px-5 py-20 sm:px-8 lg:py-28">
-          <div className="max-w-3xl space-y-7">
+          <div data-reveal-group="" className="mx-auto max-w-4xl space-y-7 text-center">
             <div className="inline-flex items-center gap-2.5 border border-accent/35 bg-surface/85 px-4 py-1.5 text-xs text-accent">
               <span>PHILIPPINE DISTRIBUTION UTILITY CAPITAL GOVERNANCE DSS</span>
             </div>
@@ -96,7 +96,7 @@ export default function ExecutiveEntryPage() {
               Stabilize Rural Electric Cooperatives Without Risking Core Grid Liquidity.
             </h1>
 
-            <p className="max-w-2xl text-base leading-relaxed text-text-muted sm:text-lg">
+            <p className="mx-auto max-w-2xl text-base leading-relaxed text-text-muted sm:text-lg">
               Engineered for private Philippine Distribution Utilities (benchmark:{" "}
               <span className="tabular-nums-mono font-semibold text-text-primary">
                 {MERALCO_BENCHMARK_DSL_PCT}% DSL
@@ -109,7 +109,7 @@ export default function ExecutiveEntryPage() {
               volatility and the 3 GW Pax Silica demand shock.
             </p>
 
-            <div className="flex flex-wrap items-center gap-4 pt-2">
+            <div className="flex flex-wrap items-center justify-center gap-4 pt-2">
               <Link
                 href="/dashboard/macro-shield"
                 className="inline-flex items-center gap-2.5 border border-accent bg-transparent uppercase tracking-[0.06em] px-6 py-3.5 text-sm font-semibold text-accent transition-colors hover:bg-accent hover:text-page"
@@ -141,7 +141,7 @@ export default function ExecutiveEntryPage() {
             </span>
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div data-reveal-group="" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {LUZON_WESM_TICKERS.map((tick) => (
               <div key={tick.intervalLabel} className="glass-card p-5">
                 <div className="flex items-center justify-between text-xs">
@@ -190,7 +190,7 @@ export default function ExecutiveEntryPage() {
 
       {/* Section 3: 3-Pillar Decision Architecture */}
       <section id="architecture" className="mx-auto w-full max-w-7xl px-5 py-20 sm:px-8">
-        <div className="max-w-2xl">
+        <div data-reveal="" className="mx-auto max-w-2xl text-center">
           <span className="text-xs tracking-wider text-accent">
             INTEGRATED CAPITAL GOVERNANCE ARCHITECTURE
           </span>
@@ -203,7 +203,7 @@ export default function ExecutiveEntryPage() {
           </p>
         </div>
 
-        <div className="mt-10 grid gap-6 md:grid-cols-3">
+        <div data-reveal-group="" className="mt-10 grid gap-6 md:grid-cols-3">
           {PILLARS.map((pillar) => {
             const Icon = pillar.icon;
             return (
@@ -243,7 +243,7 @@ export default function ExecutiveEntryPage() {
         className="border-y border-[rgba(236,230,218,0.1)] bg-surface/35 py-20"
       >
         <div className="mx-auto max-w-7xl px-5 sm:px-8">
-          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+          <div data-reveal="" className="flex flex-col items-center gap-4 text-center">
             <div>
               <span className="text-xs tracking-wider text-accent">
                 24-MONTH SYNTHETIC RURAL COOPERATIVE BENCHMARKS
@@ -257,7 +257,7 @@ export default function ExecutiveEntryPage() {
             </p>
           </div>
 
-          <div className="mt-10 grid gap-6 md:grid-cols-3">
+          <div data-reveal-group="" className="mt-10 grid gap-6 md:grid-cols-3">
             {PARTNER_ECS.map((ec) => (
               <div key={ec.ecCode} className="glass-card p-6">
                 <div className="flex items-center justify-between">
@@ -300,7 +300,7 @@ export default function ExecutiveEntryPage() {
 
       {/* Section 5: Fortified Security & Compliance Posture */}
       <section id="security" className="mx-auto w-full max-w-7xl px-5 py-20 sm:px-8">
-        <div className="max-w-2xl">
+        <div data-reveal="" className="mx-auto max-w-2xl text-center">
           <span className="text-xs tracking-wider text-pass">
             DEFENSE-IN-DEPTH GOVERNANCE
           </span>
@@ -309,7 +309,7 @@ export default function ExecutiveEntryPage() {
           </h2>
         </div>
 
-        <div className="mt-10 grid gap-6 md:grid-cols-3">
+        <div data-reveal-group="" className="mt-10 grid gap-6 md:grid-cols-3">
           {SECURITY_CONTROLS.map((ctrl) => {
             const Icon = ctrl.icon;
             return (

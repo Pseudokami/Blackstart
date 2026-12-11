@@ -124,9 +124,9 @@ export function FeederTriageClient() {
   }
 
   return (
-    <section aria-labelledby={headingId} className="space-y-6">
-      <div className="module-header flex flex-col justify-between gap-4 border-b border-[rgba(236,230,218,0.14)] pb-6 sm:flex-row sm:items-center">
-        <div>
+    <section aria-labelledby={headingId} data-reveal-group="" className="space-y-6">
+      <div className="module-header flex flex-col items-center gap-5 border-b border-[rgba(236,230,218,0.14)] pb-9 text-center">
+        <div className="mx-auto max-w-3xl">
           <span className="text-xs tracking-[0.06em] text-accent">
             MODULE C · RURAL EC FEEDER LOSS-TRIAGE &amp; CSV ETL
           </span>

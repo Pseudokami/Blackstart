@@ -125,9 +125,9 @@ export function ErcReportClient() {
   const head = `${cell} bg-surface-elevated text-xs text-text-muted print:bg-gray-100`;
 
   return (
-    <article aria-labelledby={headingId} className="erc-report space-y-7">
-      <div className="module-header flex flex-col justify-between gap-4 border-b border-[rgba(236,230,218,0.14)] pb-6 sm:flex-row sm:items-end">
-        <div>
+    <article aria-labelledby={headingId} data-reveal-group="" className="erc-report space-y-7">
+      <div className="module-header flex flex-col items-center gap-5 border-b border-[rgba(236,230,218,0.14)] pb-9 text-center">
+        <div className="mx-auto max-w-3xl">
           <span className="text-xs text-accent print:text-black">
             MODULE E · ERC COMPLIANCE FILING
           </span>
@@ -138,7 +138,7 @@ export function ErcReportClient() {
             Technical vs non-technical loss segregation, above-cap unrecovered cost, and capital tranche
             gate status for the partner electric cooperative portfolio.
           </p>
-          <dl className="mt-3 grid gap-x-6 gap-y-1 text-xs text-text-muted sm:grid-cols-2">
+          <dl className="mx-auto mt-4 grid max-w-2xl gap-x-6 gap-y-1 text-xs text-text-muted sm:grid-cols-2">
             <div>
               <dt className="inline">Prepared for: </dt>
               <dd className="inline text-text-primary">
@@ -163,7 +163,7 @@ export function ErcReportClient() {
         <button
           type="button"
           onClick={() => window.print()}
-          className="inline-flex items-center gap-1.5 self-start border border-accent/45 bg-accent/15 px-3.5 py-2 text-xs font-semibold text-accent hover:bg-accent/25 sm:self-end print:hidden"
+          className="inline-flex items-center gap-1.5 border border-accent/45 bg-accent/15 px-3.5 py-2 text-xs font-semibold text-accent hover:bg-accent/25 print:hidden"
         >
           <Printer className="h-3.5 w-3.5" aria-hidden="true" />
           <span>Save as PDF / Print</span>
