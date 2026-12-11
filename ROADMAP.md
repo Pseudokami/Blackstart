@@ -87,7 +87,7 @@ Backup: if the Python service is down, every screen still works on the TypeScrip
 ## Part D: After the deadline (production readiness)
 
 ### Database
-- [x] Set up Postgres (Supabase, session pooler), migrations 001–006 applied on deploy, `DATABASE_URL` set in Vercel; verified live (sign-up, CSV, field sync, audit log)
+- [x] Set up Postgres (Supabase, session pooler), migrations 001–007 applied on deploy, `DATABASE_URL` set in Vercel; verified live (sign-up, CSV, field sync, audit log)
 - [x] Store users in `public.users`
 - [x] Save uploads, field inspections (`INSERT ... ON CONFLICT (id) DO NOTHING`) and audit log entries
 - [ ] Load cooperatives, feeders, telemetry, tranches and WESM price curves from Postgres instead of `ph-grid-data.ts`
@@ -96,9 +96,11 @@ Backup: if the Python service is down, every screen still works on the TypeScrip
 
 ### Accounts and security
 - [ ] Remove the demo account and the fill-credentials button, or put them behind a flag
-- [ ] Assign roles, or make signup invite-only; real organizations instead of `DEFAULT_ORGANIZATION_ID`
-- [ ] Check roles on the server for every page and API
-- [ ] Shared rate limiting (Upstash Redis or Vercel KV)
+- [x] Roles come from the organization type (founder) or the admin's invitation; nobody picks their own. Each sign-up creates its own organization
+- [x] Check roles on the server for every page (proxy) and API (live account check)
+- [x] Shared rate limiting (Postgres, migration 007)
+- [x] Password reset and email verification (single-use hashed tokens; email through Resend when configured)
+- [ ] Configure email delivery in Vercel (`RESEND_API_KEY`, `BLACKSTART_MAIL_FROM`, a verified sending domain)
 
 ### Features
 - [ ] XLSX upload; look up cooperative caps and costs in the database instead of guessing from feeder-code prefixes

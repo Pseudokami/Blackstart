@@ -1,8 +1,9 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { getServerSession, verifyCsrfAndOrigin } from "@/lib/auth";
+import { verifyCsrfAndOrigin } from "@/lib/auth";
 import { recordAuditEvent, saveFieldInspections } from "@/lib/persistence";
-import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
+import { consumeRateLimit, getClientIp } from "@/lib/rate-limit";
+import { requireApiSession } from "@/lib/session-guard";
 import { FieldInspectionPayloadSchema } from "@/lib/schemas";
 
 const SyncRequestSchema = z.object({
@@ -10,24 +11,18 @@ const SyncRequestSchema = z.object({
 });
 
 export async function POST(request: Request): Promise<NextResponse> {
-  const session = await getServerSession();
-  if (session === null) {
-    return NextResponse.json({ error: "Authentication required." }, { status: 401 });
+  const guard = await requireApiSession("field.sync");
+  if (!guard.ok) {
+    return guard.response;
   }
-
-  if (session.role === "ERC Compliance Read-Only") {
-    return NextResponse.json(
-      { error: "Read-only compliance role cannot submit field inspection mutations." },
-      { status: 403 },
-    );
-  }
+  const session = guard.session;
 
   const csrf = await verifyCsrfAndOrigin(request, { requireCsrfToken: true });
   if (!csrf.ok) {
     return NextResponse.json({ error: csrf.reason }, { status: 403 });
   }
 
-  const rate = checkRateLimit(`field-sync:${session.sub}:${getClientIp(request)}`, 40, 60_000);
+  const rate = await consumeRateLimit(`field-sync:${session.sub}:${getClientIp(request)}`, 40, 60_000);
   if (!rate.allowed) {
     return NextResponse.json(
       { error: "Field sync rate limit exceeded." },

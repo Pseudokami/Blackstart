@@ -88,7 +88,7 @@ export function ErcSignoffPanel() {
       <div className="grid gap-8 sm:grid-cols-2">
         {SIGNATORY_SLOTS.map((spec) => {
           const signed = state?.signoffs.find((s) => s.slot === spec.slot);
-          const canSign = user !== null && user.role === spec.role && signed === undefined;
+          const canSign = user !== null && user.emailVerified && user.role === spec.role && signed === undefined;
           const digestMatches = signed !== undefined && state !== null && signed.reportDigest === state.report_digest;
 
           return (

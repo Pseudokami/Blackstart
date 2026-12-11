@@ -127,6 +127,17 @@ export function attachSessionCookies(response: NextResponse, signedToken: string
   });
 }
 
+/** Replace only the session cookie (same CSRF token), after the account's details changed. */
+export function refreshSessionCookie(response: NextResponse, signedToken: string): void {
+  response.cookies.set(SESSION_COOKIE_NAME, signedToken, {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+    path: "/",
+    maxAge: SESSION_TTL_SECONDS,
+  });
+}
+
 export function clearSessionCookies(response: NextResponse): void {
   const isProd = process.env.NODE_ENV === "production";
   response.cookies.set(SESSION_COOKIE_NAME, "", {

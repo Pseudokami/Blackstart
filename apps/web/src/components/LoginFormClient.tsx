@@ -140,8 +140,11 @@ export function LoginFormClient({ nextPath }: { nextPath: string }) {
             }}
             className="min-h-12 border border-[rgba(160,180,210,0.22)] bg-page/90 px-4 py-2.5 text-sm text-text-primary"
           />
-          <span id={passwordConstraintId} className="text-xs text-text-muted">
-            Rate-limited endpoint protected by scrypt verification and CSRF double-submit cookies.
+          <span id={passwordConstraintId} className="flex flex-wrap items-center justify-between gap-2 text-xs text-text-muted">
+            <span>Attempts are rate-limited per address and per account.</span>
+            <Link href="/forgot-password" className="font-semibold text-accent hover:underline">
+              Forgot password?
+            </Link>
           </span>
         </div>
 
@@ -173,10 +176,11 @@ export function LoginFormClient({ nextPath }: { nextPath: string }) {
       </form>
 
       <p className="mt-6 border-t border-[rgba(160,180,210,0.12)] pt-5 text-center text-xs text-text-muted">
-        Need tenant operator credentials?{" "}
+        New organization?{" "}
         <Link href="/signup" className="font-semibold text-accent hover:underline">
-          Create an executive account
+          Create one
         </Link>
+        . Joining an existing one? Use the invitation link from its admin.
       </p>
     </div>
   );

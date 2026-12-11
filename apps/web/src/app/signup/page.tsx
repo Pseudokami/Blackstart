@@ -1,7 +1,18 @@
+import type { Metadata } from "next";
 import { SignupFormClient } from "@/components/SignupFormClient";
 import { AntigravityGridCanvas } from "@/components/AntigravityGridCanvas";
 
-export default function SignupPage() {
+// Invitation links carry a token in the URL; never send it on as a referrer.
+export const metadata: Metadata = { title: "Create an account — Blackstart", referrer: "no-referrer" };
+
+export default async function SignupPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ invite?: string | string[] }>;
+}) {
+  const { invite } = await searchParams;
+  const inviteToken = typeof invite === "string" && invite.length > 0 ? invite : null;
+
   return (
     <main className="mx-auto grid min-h-[calc(100vh-76px)] max-w-7xl items-center gap-10 px-5 py-12 sm:px-8 lg:grid-cols-12">
       <div className="relative hidden min-h-[560px] flex-col justify-between overflow-hidden border border-[rgba(160,180,210,0.16)] bg-surface/50 p-10 lg:col-span-6 lg:flex">
@@ -12,24 +23,25 @@ export default function SignupPage() {
             RA 10173 · ERC LOSS GOVERNANCE · MULTI-TENANT RLS
           </span>
           <h2 className="font-display text-4xl font-medium leading-tight text-text-primary">
-            Provision Your Organization&apos;s Turnaround Workspace.
+            Each Organization Gets Its Own Workspace.
           </h2>
           <p className="text-sm leading-relaxed text-text-muted">
-            Accounts are secured with per-user scrypt salts, signed HttpOnly session cookies, and
-            strict role-based mutation controls.
+            Create an organization and you become its admin. Everyone else joins through an
+            invitation, with the role the admin gives them. Row-level security keeps each
+            organization&apos;s records apart.
           </p>
         </div>
 
         <ul className="relative z-10 space-y-2.5 border-t border-[rgba(160,180,210,0.14)] pt-6 text-xs text-text-muted">
-          <li>• CEO Portfolio View: full Monte Carlo stress &amp; CAPEX ceiling modeling</li>
-          <li>• EC General Manager: hardened CSV ingestion &amp; Isolation Forest triage</li>
-          <li>• Field Auditor: offline IndexedDB pilferage inspection logging</li>
-          <li>• ERC Compliance Read-Only: immutable read-only regulatory oversight</li>
+          <li>• Distribution utility founder: CEO Portfolio View</li>
+          <li>• Electric cooperative founder: EC General Manager</li>
+          <li>• Regulator founder: ERC Compliance Read-Only</li>
+          <li>• Field Auditors and other roles: invited by an admin</li>
         </ul>
       </div>
 
       <div className="flex justify-center lg:col-span-6">
-        <SignupFormClient />
+        <SignupFormClient inviteToken={inviteToken} />
       </div>
     </main>
   );

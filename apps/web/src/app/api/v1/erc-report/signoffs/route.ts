@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { getServerSession, verifyCsrfAndOrigin } from "@/lib/auth";
+import { verifyCsrfAndOrigin } from "@/lib/auth";
 import {
   canonicalErcReportFigures,
   currentManilaReportPeriod,
@@ -10,7 +10,8 @@ import {
 import { createSignoff, DuplicateSignoffError, listSignoffs } from "@/lib/governance-store";
 import { isDatabaseConfigured } from "@/lib/db";
 import { recordAuditEvent } from "@/lib/persistence";
-import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
+import { consumeRateLimit, getClientIp } from "@/lib/rate-limit";
+import { requireApiSession } from "@/lib/session-guard";
 
 export const dynamic = "force-dynamic";
 
@@ -24,10 +25,11 @@ function reportDigest(period: string): string {
 
 /** Sign-offs for the current reporting month, plus the fingerprint of the report as it stands now. */
 export async function GET(): Promise<NextResponse> {
-  const session = await getServerSession();
-  if (session === null) {
-    return NextResponse.json({ error: "Authentication required." }, { status: 401 });
+  const guard = await requireApiSession("erc.view");
+  if (!guard.ok) {
+    return guard.response;
   }
+  const session = guard.session;
   try {
     const period = currentManilaReportPeriod();
     const signoffs = await listSignoffs(session.organizationId, period);
@@ -47,16 +49,17 @@ export async function GET(): Promise<NextResponse> {
 
 /** Sign one line of the report. Each line can only be signed by its matching role, once per month. */
 export async function POST(request: Request): Promise<NextResponse> {
-  const session = await getServerSession();
-  if (session === null) {
-    return NextResponse.json({ error: "Authentication required." }, { status: 401 });
+  const guard = await requireApiSession("erc.sign");
+  if (!guard.ok) {
+    return guard.response;
   }
+  const session = guard.session;
   const csrf = await verifyCsrfAndOrigin(request, { requireCsrfToken: true });
   if (!csrf.ok) {
     return NextResponse.json({ error: csrf.reason }, { status: 403 });
   }
   const clientIp = getClientIp(request);
-  const rate = checkRateLimit(`signoff:${session.sub}:${clientIp}`, 20, 60_000);
+  const rate = await consumeRateLimit(`signoff:${session.sub}:${clientIp}`, 20, 60_000);
   if (!rate.allowed) {
     return NextResponse.json(
       { error: "Too many sign-off attempts." },

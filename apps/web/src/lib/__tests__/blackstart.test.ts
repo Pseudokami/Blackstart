@@ -110,6 +110,8 @@ describe("Blackstart Domain & Security Engines", () => {
       organizationId: DEFAULT_ORGANIZATION_ID,
       organizationName: "Meralco",
       role: "CEO Portfolio View",
+      isOrgAdmin: true,
+      emailVerified: true,
     });
 
     const verified = await verifySessionToken(token);

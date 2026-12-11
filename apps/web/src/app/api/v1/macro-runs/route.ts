@@ -1,10 +1,11 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { getServerSession, verifyCsrfAndOrigin } from "@/lib/auth";
+import { verifyCsrfAndOrigin } from "@/lib/auth";
 import { createMacroRun, listMacroRuns } from "@/lib/governance-store";
 import { runMacroStress } from "@/lib/macro-stress-server";
 import { recordAuditEvent } from "@/lib/persistence";
-import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
+import { consumeRateLimit, getClientIp } from "@/lib/rate-limit";
+import { requireApiSession } from "@/lib/session-guard";
 import { MacroStressRequestSchema } from "@/lib/schemas";
 
 export const dynamic = "force-dynamic";
@@ -21,10 +22,11 @@ function parseStoredParams(raw: unknown) {
 
 /** The tenant's most recent saved scenarios. */
 export async function GET(): Promise<NextResponse> {
-  const session = await getServerSession();
-  if (session === null) {
-    return NextResponse.json({ error: "Authentication required." }, { status: 401 });
+  const guard = await requireApiSession("macro.simulate");
+  if (!guard.ok) {
+    return guard.response;
   }
+  const session = guard.session;
   try {
     const runs = await listMacroRuns(session.organizationId, parseStoredParams);
     return NextResponse.json({ runs }, { status: 200, headers: { "Cache-Control": "no-store" } });
@@ -35,19 +37,17 @@ export async function GET(): Promise<NextResponse> {
 
 /** Save a scenario. The server reruns the simulation itself; client-sent results are never stored. */
 export async function POST(request: Request): Promise<NextResponse> {
-  const session = await getServerSession();
-  if (session === null) {
-    return NextResponse.json({ error: "Authentication required." }, { status: 401 });
+  const guard = await requireApiSession("macro.save");
+  if (!guard.ok) {
+    return guard.response;
   }
-  if (session.role === "ERC Compliance Read-Only") {
-    return NextResponse.json({ error: "The read-only compliance role cannot save scenarios." }, { status: 403 });
-  }
+  const session = guard.session;
   const csrf = await verifyCsrfAndOrigin(request, { requireCsrfToken: true });
   if (!csrf.ok) {
     return NextResponse.json({ error: csrf.reason }, { status: 403 });
   }
   const clientIp = getClientIp(request);
-  const rate = checkRateLimit(`macro-save:${session.sub}:${clientIp}`, 20, 60_000);
+  const rate = await consumeRateLimit(`macro-save:${session.sub}:${clientIp}`, 20, 60_000);
   if (!rate.allowed) {
     return NextResponse.json(
       { error: "Too many saves; wait a moment." },

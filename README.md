@@ -93,12 +93,31 @@ Production: https://blackstart-mauve.vercel.app (Vercel project `blackstart`, ro
 
 To run migrations by hand against any database: `DATABASE_URL=... node apps/web/scripts/db-migrate.mjs`.
 
+## Accounts, organizations and roles
+
+- **Sign-up creates a new organization.** The founder becomes its admin, with the role that matches the organization type: distribution utility → CEO Portfolio View, electric cooperative → EC General Manager, regulator → ERC Compliance Read-Only. Nobody picks their own role.
+- **Everyone else joins by invitation.** An admin invites an email address with a role from **Members** (`/dashboard/members`). The link works once and expires in 7 days. Admins can also change roles, grant admin rights, deactivate and reactivate members, and make one-hour password reset links.
+- **Screens by role** (enforced in `src/proxy.ts` for pages and `src/lib/session-guard.ts` for APIs; rules in `src/lib/access.ts`):
+
+| Screen | CEO | EC General Manager | Field Auditor | ERC Compliance |
+|---|---|---|---|---|
+| Macro Shield | yes (saves scenarios) | yes (saves scenarios) | no | view only |
+| Feeder Triage | yes (uploads) | yes (uploads) | view only | view only |
+| Capital Tranches | yes (records decisions) | yes (records decisions) | no | view only |
+| ERC Report | signs Approved | signs Reviewed | signs Prepared | signs Noted |
+| Field PWA | yes | yes | yes | no |
+| Members | admins only | admins only | admins only | admins only |
+
+- **Live account checks.** Every API call re-reads the account (cached 15 seconds per server instance). A role change applies within seconds, a deactivated member is signed out, and a password reset ends all older sessions.
+- **Email verification.** Founders must confirm their email before signing reports, recording gate decisions, saving scenarios or inviting people. Invited members are confirmed by accepting the invitation.
+- **Password reset.** `/forgot-password` emails a one-hour link. The answer is the same whether or not the account exists.
+- **Rate limits** are shared across all server instances through Postgres (`blackstart_rate_limit_hit`, migration 007), with per-instance memory as the fallback.
+- Invitation and reset tokens are stored only as SHA-256 hashes. Invitations and tokens are never deleted, only marked used or revoked.
+
 ## What is demo-grade
 
 These are known and tracked in [ROADMAP.md](ROADMAP.md) Part D:
 
 - Dashboards still read the generated dataset in `apps/web/src/lib/ph-grid-data.ts`. The same data is seeded into Postgres (migration 003) but the charts don't query it yet.
-- Everyone signs up into the same demo organization.
-- Rate limits are per server instance (in memory), not shared across Vercel functions.
 - Without `DATABASE_URL` (local development), accounts and uploads live in server memory and reset on restart. The dashboard header shows which mode is active.
-- The "View as" role switcher previews other roles' screens. API permissions always follow the signed-in role.
+- Email delivery is off until `RESEND_API_KEY` and `BLACKSTART_MAIL_FROM` are set. Until then, admins share invite and reset links themselves, and new organization founders can't confirm their email (so they can't sign or invite yet).

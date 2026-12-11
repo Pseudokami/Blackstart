@@ -1,9 +1,10 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { getServerSession, verifyCsrfAndOrigin } from "@/lib/auth";
+import { verifyCsrfAndOrigin } from "@/lib/auth";
 import { listGateEvaluations, recordGateEvaluation } from "@/lib/governance-store";
 import { recordAuditEvent } from "@/lib/persistence";
-import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
+import { consumeRateLimit, getClientIp } from "@/lib/rate-limit";
+import { requireApiSession } from "@/lib/session-guard";
 import { evaluateTranches } from "@/lib/tranche-evaluation";
 
 export const dynamic = "force-dynamic";
@@ -16,10 +17,11 @@ const RecordRequestSchema = z.object({
 
 /** The tenant's most recent recorded gate evaluations. */
 export async function GET(): Promise<NextResponse> {
-  const session = await getServerSession();
-  if (session === null) {
-    return NextResponse.json({ error: "Authentication required." }, { status: 401 });
+  const guard = await requireApiSession("tranche.view");
+  if (!guard.ok) {
+    return guard.response;
   }
+  const session = guard.session;
   try {
     const evaluations = await listGateEvaluations(session.organizationId);
     return NextResponse.json({ evaluations }, { status: 200, headers: { "Cache-Control": "no-store" } });
@@ -33,22 +35,17 @@ export async function GET(): Promise<NextResponse> {
  * the tranche data and the (optional) simulated values; results sent by the client are ignored.
  */
 export async function POST(request: Request): Promise<NextResponse> {
-  const session = await getServerSession();
-  if (session === null) {
-    return NextResponse.json({ error: "Authentication required." }, { status: 401 });
+  const guard = await requireApiSession("tranche.record");
+  if (!guard.ok) {
+    return guard.response;
   }
-  if (session.role === "ERC Compliance Read-Only" || session.role === "Field Auditor") {
-    return NextResponse.json(
-      { error: "Only the CEO portfolio view or an EC general manager can record gate decisions." },
-      { status: 403 },
-    );
-  }
+  const session = guard.session;
   const csrf = await verifyCsrfAndOrigin(request, { requireCsrfToken: true });
   if (!csrf.ok) {
     return NextResponse.json({ error: csrf.reason }, { status: 403 });
   }
   const clientIp = getClientIp(request);
-  const rate = checkRateLimit(`gate-record:${session.sub}:${clientIp}`, 20, 60_000);
+  const rate = await consumeRateLimit(`gate-record:${session.sub}:${clientIp}`, 20, 60_000);
   if (!rate.allowed) {
     return NextResponse.json(
       { error: "Too many recordings; wait a moment." },

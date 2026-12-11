@@ -1,25 +1,43 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { attachSessionCookies, verifyCsrfAndOrigin } from "@/lib/auth";
-import { createUserAccount, DuplicateAccountError } from "@/lib/auth-store";
+import { deliverVerificationLink, type LinkDelivery } from "@/lib/account-emails";
+import { acceptInvitation, InvitationError } from "@/lib/account-links";
+import { verifyCsrfAndOrigin } from "@/lib/auth";
+import { createOrganizationWithFounder, DuplicateAccountError, type AccountRecord } from "@/lib/auth-store";
+import { LinkTokenSchema } from "@/lib/mailer";
+import { NewPasswordSchema } from "@/lib/password-policy";
 import { recordAuditEvent } from "@/lib/persistence";
-import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
-import { AuthRoleSchema, signSessionToken } from "@/lib/session-token";
+import { consumeRateLimit, getClientIp } from "@/lib/rate-limit";
+import { publicAccount, respondWithSession } from "@/lib/session-issue";
 
-const SignupPayloadSchema = z.object({
-  fullName: z.string().trim().min(2, "Full name is required.").max(120),
-  email: z.email("Enter a valid corporate email address.").max(160),
+/**
+ * Two ways in, and neither lets the person pick a role:
+ * - create a new organization: the founder becomes its admin, with the role that matches
+ *   the organization type, and must verify their email before signing anything;
+ * - accept an invitation: the role is the one the inviting admin chose.
+ */
+
+const FullNameSchema = z.string().trim().min(2, "Full name is required.").max(120);
+
+const NewOrganizationSchema = z.object({
+  fullName: FullNameSchema,
+  email: z.email("Enter a valid work email address.").max(160),
   organizationName: z.string().trim().min(2, "Organization name is required.").max(120),
-  role: AuthRoleSchema,
-  password: z
-    .string()
-    .min(10, "Password must be at least 10 characters.")
-    .max(128)
-    .regex(/[A-Z]/, "Password must include an uppercase letter.")
-    .regex(/[a-z]/, "Password must include a lowercase letter.")
-    .regex(/[0-9]/, "Password must include a number.")
-    .regex(/[^A-Za-z0-9]/, "Password must include a symbol."),
+  organizationType: z.enum(["du_sponsor", "ec_partner", "erc_observer"], {
+    error: "Choose what kind of organization this is.",
+  }),
+  password: NewPasswordSchema,
 });
+
+const AcceptInvitationSchema = z.object({
+  inviteToken: LinkTokenSchema,
+  fullName: FullNameSchema,
+  password: NewPasswordSchema,
+});
+
+function firstIssue(error: z.ZodError): string {
+  return error.issues[0]?.message ?? "Invalid sign-up details.";
+}
 
 export async function POST(request: Request): Promise<NextResponse> {
   const originCheck = await verifyCsrfAndOrigin(request, { requireCsrfToken: false });
@@ -28,7 +46,7 @@ export async function POST(request: Request): Promise<NextResponse> {
   }
 
   const clientIp = getClientIp(request);
-  const rate = checkRateLimit(`signup:${clientIp}`, 10, 60_000);
+  const rate = await consumeRateLimit(`signup:${clientIp}`, 10, 60_000);
   if (!rate.allowed) {
     return NextResponse.json(
       { error: "Too many sign-up attempts. Please retry shortly." },
@@ -36,42 +54,71 @@ export async function POST(request: Request): Promise<NextResponse> {
     );
   }
 
+  let rawBody: unknown;
   try {
-    const rawBody: unknown = await request.json();
-    const parsed = SignupPayloadSchema.safeParse(rawBody);
-    if (!parsed.success) {
-      const firstIssue = parsed.error.issues[0];
-      return NextResponse.json(
-        { error: firstIssue ? firstIssue.message : "Invalid sign-up payload." },
-        { status: 400 },
-      );
+    rawBody = await request.json();
+  } catch {
+    return NextResponse.json({ error: "Invalid sign-up details." }, { status: 400 });
+  }
+
+  const isInvitation = typeof rawBody === "object" && rawBody !== null && "inviteToken" in rawBody;
+
+  try {
+    let account: AccountRecord;
+    let verification: LinkDelivery | null = null;
+
+    if (isInvitation) {
+      const parsed = AcceptInvitationSchema.safeParse(rawBody);
+      if (!parsed.success) {
+        return NextResponse.json({ error: firstIssue(parsed.error) }, { status: 400 });
+      }
+      account = await acceptInvitation({
+        token: parsed.data.inviteToken,
+        fullName: parsed.data.fullName,
+        password: parsed.data.password,
+      });
+      await recordAuditEvent({
+        organizationId: account.organizationId,
+        actorUserId: account.id,
+        eventType: "member.invite.accept",
+        ipAddress: clientIp,
+      });
+    } else {
+      const parsed = NewOrganizationSchema.safeParse(rawBody);
+      if (!parsed.success) {
+        return NextResponse.json({ error: firstIssue(parsed.error) }, { status: 400 });
+      }
+      account = await createOrganizationWithFounder(parsed.data);
+      await recordAuditEvent({
+        organizationId: account.organizationId,
+        actorUserId: account.id,
+        eventType: "org.create",
+        ipAddress: clientIp,
+      });
+      verification = await deliverVerificationLink(account, request);
+      if (verification.emailed) {
+        await recordAuditEvent({
+          organizationId: account.organizationId,
+          actorUserId: account.id,
+          eventType: "auth.email.verification_sent",
+          ipAddress: clientIp,
+        });
+      }
     }
 
-    const user = await createUserAccount(parsed.data);
     await recordAuditEvent({
-      organizationId: user.organizationId,
-      actorUserId: user.id,
+      organizationId: account.organizationId,
+      actorUserId: account.id,
       eventType: "auth.signup",
       ipAddress: clientIp,
     });
-    const token = await signSessionToken({
-      sub: user.id,
-      email: user.email,
-      fullName: user.fullName,
-      organizationId: user.organizationId,
-      organizationName: user.organizationName,
-      role: user.role,
-    });
-
-    const response = NextResponse.json({ user }, { status: 201 });
-    attachSessionCookies(response, token);
-    return response;
+    return await respondWithSession(account, { user: publicAccount(account), verification }, 201);
   } catch (error: unknown) {
     if (error instanceof DuplicateAccountError) {
       return NextResponse.json({ error: error.message }, { status: 409 });
     }
-    if (error instanceof SyntaxError) {
-      return NextResponse.json({ error: "Invalid sign-up payload." }, { status: 400 });
+    if (error instanceof InvitationError) {
+      return NextResponse.json({ error: error.message }, { status: error.status });
     }
     return NextResponse.json({ error: "Unable to register account right now." }, { status: 500 });
   }

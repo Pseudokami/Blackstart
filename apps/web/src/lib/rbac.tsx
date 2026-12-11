@@ -12,6 +12,8 @@ export interface AuthenticatedUser {
   organizationId: string;
   organizationName: string;
   role: BlackstartRole;
+  isOrgAdmin: boolean;
+  emailVerified: boolean;
 }
 
 export const BLACKSTART_ROLES: ReadonlyArray<{
@@ -44,8 +46,8 @@ export const BLACKSTART_ROLES: ReadonlyArray<{
 interface RbacContextValue {
   user: AuthenticatedUser | null;
   authLoading: boolean;
+  /** The signed-in role; screens and APIs are permitted by this role on the server. */
   activeRole: BlackstartRole;
-  setActiveRole: (role: BlackstartRole) => void;
   refreshSession: () => Promise<void>;
   logout: () => Promise<void>;
 }
@@ -55,7 +57,6 @@ const RbacContext = createContext<RbacContextValue | null>(null);
 export function RbacProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<AuthenticatedUser | null>(null);
   const [authLoading, setAuthLoading] = useState(true);
-  const [activeRole, setActiveRole] = useState<BlackstartRole>("CEO Portfolio View");
 
   const refreshSession = useCallback(async () => {
     try {
@@ -67,7 +68,6 @@ export function RbacProvider({ children }: { children: ReactNode }) {
       const data = (await response.json()) as { user?: AuthenticatedUser | null };
       if (data.user !== undefined && data.user !== null) {
         setUser(data.user);
-        setActiveRole(data.user.role);
       } else {
         setUser(null);
       }
@@ -99,7 +99,6 @@ export function RbacProvider({ children }: { children: ReactNode }) {
           const data = (await response.json()) as { user?: AuthenticatedUser | null };
           if (data.user !== undefined && data.user !== null) {
             setUser(data.user);
-            setActiveRole(data.user.role);
           }
         }
       } catch {
@@ -120,7 +119,13 @@ export function RbacProvider({ children }: { children: ReactNode }) {
 
   return (
     <RbacContext.Provider
-      value={{ user, authLoading, activeRole, setActiveRole, refreshSession, logout }}
+      value={{
+        user,
+        authLoading,
+        activeRole: user?.role ?? "CEO Portfolio View",
+        refreshSession,
+        logout,
+      }}
     >
       {children}
     </RbacContext.Provider>

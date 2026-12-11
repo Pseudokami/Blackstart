@@ -7,11 +7,11 @@ export default async function LoginPage({
   searchParams: Promise<{ next?: string }>;
 }) {
   const resolved = await searchParams;
-  const candidate = resolved.next ?? "/dashboard/macro-shield";
+  const candidate = resolved.next ?? "/dashboard";
   const safeNext =
     candidate.startsWith("/") && !candidate.startsWith("//")
       ? candidate
-      : "/dashboard/macro-shield";
+      : "/dashboard";
 
   return (
     <main className="mx-auto grid min-h-[calc(100vh-76px)] max-w-7xl items-center gap-10 px-5 py-12 sm:px-8 lg:grid-cols-12">

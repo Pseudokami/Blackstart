@@ -5,6 +5,7 @@ import { History, Save } from "lucide-react";
 import { z } from "zod";
 import { getCsrfHeaders } from "@/lib/csrf-client";
 import { formatManilaTimestamp, formatPHPCompact } from "@/lib/ph-format";
+import { hasCapability } from "@/lib/access";
 import { useBlackstartRbac } from "@/lib/rbac";
 import { MacroStressRequestSchema, type MacroStressRequest } from "@/lib/schemas";
 
@@ -62,7 +63,7 @@ export function MacroScenarioPanel({
     return () => window.clearTimeout(timer);
   }, [load]);
 
-  const canSave = user !== null && user.role !== "ERC Compliance Read-Only";
+  const canSave = user !== null && user.emailVerified && hasCapability(user, "macro.save");
 
   async function save(): Promise<void> {
     const trimmed = label.trim();

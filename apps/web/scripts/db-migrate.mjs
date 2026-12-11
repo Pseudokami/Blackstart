@@ -75,8 +75,9 @@ async function main() {
         JSON.stringify({ organization_id: DEFAULT_ORGANIZATION_ID }),
       ]);
       const result = await client.query(
-        `INSERT INTO public.users (id, organization_id, email, full_name, password_hash, role)
-         VALUES ($1, $2, $3, $4, $5, $6)
+        `INSERT INTO public.users
+           (id, organization_id, email, full_name, password_hash, role, is_org_admin, email_verified_at)
+         VALUES ($1, $2, $3, $4, $5, $6, true, now())
          ON CONFLICT (email) DO NOTHING`,
         [DEMO.id, DEFAULT_ORGANIZATION_ID, DEMO.email, DEMO.fullName, hashPassword(DEMO.password), DEMO.role],
       );

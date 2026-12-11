@@ -15,6 +15,7 @@ import {
   ShieldAlert,
   ShieldCheck,
   UserCheck,
+  Users,
   WifiOff,
   X,
 } from "lucide-react";
@@ -25,26 +26,40 @@ import {
   formatManilaTimestamp,
   MERALCO_BENCHMARK_DSL_PCT,
 } from "@/lib/ph-format";
-import { BLACKSTART_ROLES, useBlackstartRbac, type BlackstartRole } from "@/lib/rbac";
+import { canOpenScreen, type Screen } from "@/lib/access";
+import { BLACKSTART_ROLES, useBlackstartRbac } from "@/lib/rbac";
+import { AccessNotice } from "@/components/AccessNotice";
+import { EmailVerificationBanner } from "@/components/EmailVerificationBanner";
 import { AntigravityGridCanvas } from "@/components/AntigravityGridCanvas";
 import { RevealOnScroll } from "@/components/RevealOnScroll";
 import { DatabaseBadge } from "@/components/DatabaseBadge";
 
-const WORKSPACE_LINKS = [
-  { href: "/dashboard/macro-shield", label: "Macro Shield", sub: "Pax Silica & Monte Carlo", icon: ShieldAlert },
-  { href: "/dashboard/feeders", label: "Feeder Triage", sub: "Isolation Forest & CSV ETL", icon: Activity },
-  { href: "/dashboard/tranches", label: "Capital Tranches", sub: "Gate Locks & ROI", icon: GitBranch },
-  { href: "/dashboard/erc-report", label: "ERC Report", sub: "Loss Segregation & Sign-Off", icon: FileText },
-  { href: "/field", label: "Field PWA", sub: "Offline IndexedDB Sync", icon: WifiOff },
-] as const;
+const WORKSPACE_LINKS: ReadonlyArray<{
+  screen: Screen;
+  href: string;
+  label: string;
+  sub: string;
+  icon: typeof Activity;
+}> = [
+  { screen: "macro-shield", href: "/dashboard/macro-shield", label: "Macro Shield", sub: "Pax Silica & Monte Carlo", icon: ShieldAlert },
+  { screen: "feeders", href: "/dashboard/feeders", label: "Feeder Triage", sub: "Isolation Forest & CSV ETL", icon: Activity },
+  { screen: "tranches", href: "/dashboard/tranches", label: "Capital Tranches", sub: "Gate Locks & ROI", icon: GitBranch },
+  { screen: "erc-report", href: "/dashboard/erc-report", label: "ERC Report", sub: "Loss Segregation & Sign-Off", icon: FileText },
+  { screen: "field", href: "/field", label: "Field PWA", sub: "Offline IndexedDB Sync", icon: WifiOff },
+  { screen: "members", href: "/dashboard/members", label: "Members", sub: "Invitations & Roles", icon: Users },
+];
+
+const PUBLIC_ROUTES = new Set(["/", "/login", "/signup", "/forgot-password", "/reset-password", "/verify-email"]);
 
 export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
-  const { user, activeRole, setActiveRole, logout } = useBlackstartRbac();
+  const { user, activeRole, logout } = useBlackstartRbac();
   const [manilaClock, setManilaClock] = useState<string>("--:--:-- PHT");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  const isPublicRoute = pathname === "/" || pathname === "/login" || pathname === "/signup";
+  const isPublicRoute = PUBLIC_ROUTES.has(pathname);
+  // Only the screens this role may open (the server enforces the same rule).
+  const visibleLinks = user === null ? [] : WORKSPACE_LINKS.filter((item) => canOpenScreen(user, item.screen));
 
   useEffect(() => {
     const initialTimer = window.setTimeout(() => {
@@ -170,7 +185,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             <div className="px-2 pb-1 text-xs tracking-[0.06em] text-text-muted">
               GOVERNANCE MODULES
             </div>
-            {WORKSPACE_LINKS.map((item) => {
+            {visibleLinks.map((item) => {
               const Icon = item.icon;
               const isActive = pathname.startsWith(item.href);
               return (
@@ -218,6 +233,9 @@ export function AppShell({ children }: { children: ReactNode }) {
             <div className="truncate text-xs text-text-muted">
               {user?.email ?? "Authenticated Tenant"}
             </div>
+            {user !== null && (
+              <div className="mt-1 truncate text-xs text-text-muted">{user.organizationName}</div>
+            )}
           </div>
 
           <button
@@ -264,27 +282,16 @@ export function AppShell({ children }: { children: ReactNode }) {
               {user !== null && <DatabaseBadge />}
             </div>
 
-            <div className="flex items-center gap-3">
-              <label
-                htmlFor="rbac-role-select"
-                className="hidden text-xs text-text-muted sm:inline"
-                title="Previews another role's workspace. Server permissions always follow your signed-in role."
-              >
-                VIEW AS
-              </label>
-              <select
-                id="rbac-role-select"
-                value={activeRole}
-                onChange={(event) => setActiveRole(event.target.value as BlackstartRole)}
-                className="border border-[rgba(160,180,210,0.22)] bg-surface px-3 py-2 text-sm text-text-primary"
-              >
-                {BLACKSTART_ROLES.map((entry) => (
-                  <option key={entry.role} value={entry.role}>
-                    {entry.badge}: {entry.role}
-                  </option>
-                ))}
-              </select>
-            </div>
+            {user !== null && (
+              <div className="flex items-center gap-2 text-sm">
+                <span className="hidden text-xs text-text-muted sm:inline">SIGNED IN AS</span>
+                <span className="border border-[rgba(160,180,210,0.22)] bg-surface px-3 py-2 text-text-primary">
+                  {currentRoleMeta !== undefined ? `${currentRoleMeta.badge}: ` : ""}
+                  {user.role}
+                  {user.isOrgAdmin ? " · Admin" : ""}
+                </span>
+              </div>
+            )}
           </div>
 
           {currentRoleMeta !== undefined && (
@@ -308,7 +315,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               className="border-t border-[rgba(160,180,210,0.14)] bg-surface p-4 lg:hidden"
             >
               <div className="grid gap-2 sm:grid-cols-2">
-                {WORKSPACE_LINKS.map((item) => {
+                {visibleLinks.map((item) => {
                   const Icon = item.icon;
                   const isActive = pathname.startsWith(item.href);
                   return (
@@ -333,6 +340,8 @@ export function AppShell({ children }: { children: ReactNode }) {
         </header>
 
         <div className="mx-auto w-full max-w-6xl flex-1 px-5 py-8 sm:px-8 lg:px-10 lg:py-10">
+          {user !== null && !user.emailVerified && <EmailVerificationBanner email={user.email} />}
+          <AccessNotice />
           {children}
         </div>
       </div>

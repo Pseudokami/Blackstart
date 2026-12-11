@@ -98,6 +98,14 @@ export function withAuthLookupTransaction<T>(work: (client: PoolClient) => Promi
 }
 
 /**
+ * Run `work` as `blackstart_app` with no tenant claim. RLS hides every tenant row; used only
+ * to call SECURITY DEFINER helpers such as the shared rate limiter.
+ */
+export function withServiceTransaction<T>(work: (client: PoolClient) => Promise<T>): Promise<T> {
+  return runInTransaction(async () => undefined, work);
+}
+
+/**
  * Execute a parameterized query in a tenant-scoped RLS transaction and parse each row with Zod.
  */
 export async function queryTenantRows<TOutput>(

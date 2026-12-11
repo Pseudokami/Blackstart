@@ -18,6 +18,9 @@ export const SessionClaimsSchema = z.object({
   organizationId: z.uuid(),
   organizationName: z.string().min(1).max(120),
   role: AuthRoleSchema,
+  // Defaults keep sessions issued before these claims existed valid until they expire.
+  isOrgAdmin: z.boolean().default(false),
+  emailVerified: z.boolean().default(true),
   iat: z.number().int(),
   exp: z.number().int(),
 });

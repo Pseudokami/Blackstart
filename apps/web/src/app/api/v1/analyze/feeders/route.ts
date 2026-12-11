@@ -1,13 +1,15 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { getServerSession, verifyCsrfAndOrigin } from "@/lib/auth";
+import { hasCapability } from "@/lib/access";
+import { verifyCsrfAndOrigin } from "@/lib/auth";
 import { disaggregateFeedersFallback, parseHardenedEcCsv } from "@/lib/domain-engines";
 import { getServerEnv } from "@/lib/env";
 import { ERC_CAP_CLUSTER_3_PCT, MAX_CSV_UPLOAD_BYTES } from "@/lib/ph-format";
 import { PARTNER_ECS, type ElectricCooperativeProfile } from "@/lib/ph-grid-data";
 import { recordAuditEvent, saveIngestBatch } from "@/lib/persistence";
 import { computePayloadDigest, hashConsumerAccount } from "@/lib/privacy";
-import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
+import { consumeRateLimit, getClientIp } from "@/lib/rate-limit";
+import { requireApiSession } from "@/lib/session-guard";
 import {
   FeederAnalysisResponseSchema,
   FeederTelemetryInputSchema,
@@ -80,17 +82,18 @@ async function callFastApiOrFallback(payload: {
 }
 
 export async function POST(request: Request): Promise<NextResponse> {
-  const session = await getServerSession();
-  if (session === null) {
-    return NextResponse.json({ error: "Authentication required." }, { status: 401 });
+  const guard = await requireApiSession("feeders.view");
+  if (!guard.ok) {
+    return guard.response;
   }
+  const session = guard.session;
 
   const csrf = await verifyCsrfAndOrigin(request, { requireCsrfToken: true });
   if (!csrf.ok) {
     return NextResponse.json({ error: csrf.reason }, { status: 403 });
   }
 
-  const rate = checkRateLimit(`feeders:${session.sub}:${getClientIp(request)}`, 40, 60_000);
+  const rate = await consumeRateLimit(`feeders:${session.sub}:${getClientIp(request)}`, 40, 60_000);
   if (!rate.allowed) {
     return NextResponse.json(
       { error: "Feeder analysis rate limit exceeded." },
@@ -103,9 +106,9 @@ export async function POST(request: Request): Promise<NextResponse> {
     const organizationId = session.organizationId;
 
     if (contentType.includes("multipart/form-data")) {
-      if (session.role === "ERC Compliance Read-Only") {
+      if (!hasCapability(session, "feeders.upload")) {
         return NextResponse.json(
-          { error: "Read-only regulator role cannot ingest new EC CSV batches." },
+          { error: `Your role (${session.role}) can't upload cooperative CSV batches.` },
           { status: 403 },
         );
       }

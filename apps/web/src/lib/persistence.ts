@@ -16,7 +16,17 @@ export type AuditEventType =
   | "field.sync"
   | "erc.signoff"
   | "macro.scenario.save"
-  | "tranche.evaluation.record";
+  | "tranche.evaluation.record"
+  | "org.create"
+  | "auth.email.verify"
+  | "auth.email.verification_sent"
+  | "auth.password_reset.request"
+  | "auth.password_reset.complete"
+  | "member.invite"
+  | "member.invite.accept"
+  | "member.invite.revoke"
+  | "member.update"
+  | "member.reset_link";
 
 /** Append a security audit event. Never throws: auditing must not break the request. */
 export async function recordAuditEvent(input: {

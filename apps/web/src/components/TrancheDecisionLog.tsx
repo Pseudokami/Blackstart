@@ -5,6 +5,7 @@ import { ClipboardCheck, Lock, ShieldCheck } from "lucide-react";
 import { z } from "zod";
 import { getCsrfHeaders } from "@/lib/csrf-client";
 import { formatManilaTimestamp, formatPHPCompact } from "@/lib/ph-format";
+import { hasCapability } from "@/lib/access";
 import { useBlackstartRbac } from "@/lib/rbac";
 
 const EvaluationSchema = z.object({
@@ -28,7 +29,6 @@ const EvaluationSchema = z.object({
 const ListSchema = z.object({ evaluations: z.array(EvaluationSchema) });
 type Evaluation = z.infer<typeof EvaluationSchema>;
 
-const RECORDING_ROLES = new Set(["CEO Portfolio View", "EC General Manager"]);
 
 /**
  * Append-only log of tranche gate evaluations. "Record" asks the server to re-evaluate every
@@ -65,7 +65,7 @@ export function TrancheDecisionLog({
     return () => window.clearTimeout(timer);
   }, [load]);
 
-  const canRecord = user !== null && RECORDING_ROLES.has(user.role);
+  const canRecord = user !== null && user.emailVerified && hasCapability(user, "tranche.record");
   const simulated = confidenceOverride !== null || collectionOverride !== null;
 
   async function record(): Promise<void> {

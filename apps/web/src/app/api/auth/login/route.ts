@@ -1,10 +1,11 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { attachSessionCookies, verifyCsrfAndOrigin } from "@/lib/auth";
+import { verifyCsrfAndOrigin } from "@/lib/auth";
 import { authenticateUser, findAccountForAudit } from "@/lib/auth-store";
 import { recordAuditEvent } from "@/lib/persistence";
-import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
-import { signSessionToken } from "@/lib/session-token";
+import { consumeRateLimit, getClientIp } from "@/lib/rate-limit";
+import { forgetCachedAccount } from "@/lib/session-guard";
+import { publicAccount, respondWithSession } from "@/lib/session-issue";
 
 const LoginPayloadSchema = z.object({
   email: z.email("Enter a valid email address.").max(160),
@@ -18,7 +19,7 @@ export async function POST(request: Request): Promise<NextResponse> {
   }
 
   const clientIp = getClientIp(request);
-  const rate = checkRateLimit(`login:${clientIp}`, 15, 60_000);
+  const rate = await consumeRateLimit(`login:${clientIp}`, 15, 60_000);
   if (!rate.allowed) {
     return NextResponse.json(
       { error: "Too many login attempts. Please wait before retrying." },
@@ -31,13 +32,22 @@ export async function POST(request: Request): Promise<NextResponse> {
     const parsed = LoginPayloadSchema.safeParse(rawBody);
     if (!parsed.success) {
       return NextResponse.json(
-        { error: "Please provide a valid corporate email and password." },
+        { error: "Please provide a valid email and password." },
         { status: 400 },
       );
     }
 
-    const user = await authenticateUser(parsed.data.email, parsed.data.password);
-    if (user === null) {
+    // Also limit attempts per account, so spreading guesses across IPs doesn't help.
+    const accountRate = await consumeRateLimit(`login-account:${parsed.data.email.trim().toLowerCase()}`, 10, 15 * 60_000);
+    if (!accountRate.allowed) {
+      return NextResponse.json(
+        { error: "Too many attempts for this account. Wait a few minutes, or reset your password." },
+        { status: 429, headers: { "Retry-After": String(accountRate.retryAfterSeconds) } },
+      );
+    }
+
+    const result = await authenticateUser(parsed.data.email, parsed.data.password);
+    if (result.status !== "ok") {
       const known = await findAccountForAudit(parsed.data.email);
       if (known !== null) {
         await recordAuditEvent({
@@ -47,31 +57,23 @@ export async function POST(request: Request): Promise<NextResponse> {
           ipAddress: clientIp,
         });
       }
-      return NextResponse.json(
-        { error: "Invalid email or password." },
-        { status: 401 },
-      );
+      return result.status === "deactivated"
+        ? NextResponse.json(
+            { error: "This account has been deactivated. Contact your organization's admin." },
+            { status: 403 },
+          )
+        : NextResponse.json({ error: "Invalid email or password." }, { status: 401 });
     }
 
-    const token = await signSessionToken({
-      sub: user.id,
-      email: user.email,
-      fullName: user.fullName,
-      organizationId: user.organizationId,
-      organizationName: user.organizationName,
-      role: user.role,
-    });
-
+    const { account } = result;
+    forgetCachedAccount(account.id);
     await recordAuditEvent({
-      organizationId: user.organizationId,
-      actorUserId: user.id,
+      organizationId: account.organizationId,
+      actorUserId: account.id,
       eventType: "auth.login.success",
       ipAddress: clientIp,
     });
-
-    const response = NextResponse.json({ user }, { status: 200 });
-    attachSessionCookies(response, token);
-    return response;
+    return await respondWithSession(account, { user: publicAccount(account) }, 200);
   } catch {
     return NextResponse.json({ error: "Authentication failed." }, { status: 500 });
   }
