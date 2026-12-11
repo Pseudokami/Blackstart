@@ -2,94 +2,16 @@
 
 import { useEffect, useId, useState } from "react";
 import { FileText, Printer } from "lucide-react";
-import { disaggregateFeedersFallback, evaluateTrancheGate } from "@/lib/domain-engines";
+import { ErcSignoffPanel } from "@/components/ErcSignoffPanel";
+import { buildErcReport } from "@/lib/erc-report";
 import {
-  DEFAULT_ORGANIZATION_ID,
   formatManilaTimestamp,
   formatPHP,
   formatPHPCompact,
   MERALCO_BENCHMARK_DSL_PCT,
 } from "@/lib/ph-format";
-import { JV_CAPITAL_TRANCHES, PARTNER_ECS, PORTFOLIO_FEEDERS_45 } from "@/lib/ph-grid-data";
 import { useBlackstartRbac } from "@/lib/rbac";
 
-const PORTFOLIO_CONFIDENCE_PCT = 95.4;
-const CONTRACTED_TARGET_DSL_PCT = 12.5;
-
-interface EcSegregationRow {
-  ecCode: string;
-  ecName: string;
-  ercCluster: string;
-  ercCapPct: number;
-  feederCount: number;
-  purchasedKwh: number;
-  totalDslPct: number;
-  technicalPct: number;
-  nonTechnicalPct: number;
-  excessPct: number;
-  monthlyBleedPhp: number;
-  dataConfidenceScore: number;
-  anomalousFeeders: number;
-}
-
-function buildSegregation(): { rows: EcSegregationRow[]; topFeeders: ReturnType<typeof topBleeders> } {
-  const analysis = disaggregateFeedersFallback(
-    DEFAULT_ORGANIZATION_ID,
-    PORTFOLIO_FEEDERS_45,
-    PORTFOLIO_CONFIDENCE_PCT,
-    CONTRACTED_TARGET_DSL_PCT,
-    0,
-  );
-  const purchasedByFeeder = new Map(
-    PORTFOLIO_FEEDERS_45.map((f) => [f.feeder_code, f.energy_purchased_kwh]),
-  );
-
-  const rows = PARTNER_ECS.map((ec): EcSegregationRow => {
-    const feeders = analysis.feeders.filter((f) => f.ec_code === ec.ecCode);
-    const purchasedKwh = feeders.reduce((acc, f) => acc + (purchasedByFeeder.get(f.feeder_code) ?? 0), 0);
-    // Energy-weighted averages so large feeders count proportionally.
-    const weighted = (pick: (f: (typeof feeders)[number]) => number): number =>
-      purchasedKwh > 0
-        ? feeders.reduce(
-            (acc, f) => acc + pick(f) * (purchasedByFeeder.get(f.feeder_code) ?? 0),
-            0,
-          ) / purchasedKwh
-        : 0;
-    const totalDslPct = weighted((f) => f.total_dsl_pct);
-    return {
-      ecCode: ec.ecCode,
-      ecName: ec.ecName,
-      ercCluster: ec.ercCluster,
-      ercCapPct: ec.ercCapPct,
-      feederCount: feeders.length,
-      purchasedKwh,
-      totalDslPct,
-      technicalPct: weighted((f) => f.technical_loss_pct),
-      nonTechnicalPct: weighted((f) => f.non_technical_loss_pct),
-      excessPct: Math.max(0, totalDslPct - ec.ercCapPct),
-      monthlyBleedPhp: feeders.reduce((acc, f) => acc + f.monthly_unrecovered_bleed_php, 0),
-      dataConfidenceScore: ec.dataConfidenceScore,
-      anomalousFeeders: feeders.filter((f) => f.is_anomalous).length,
-    };
-  });
-
-  return { rows, topFeeders: topBleeders(analysis.feeders) };
-}
-
-function topBleeders(
-  feeders: ReturnType<typeof disaggregateFeedersFallback>["feeders"],
-): ReturnType<typeof disaggregateFeedersFallback>["feeders"] {
-  return [...feeders]
-    .sort((a, b) => b.monthly_unrecovered_bleed_php - a.monthly_unrecovered_bleed_php)
-    .slice(0, 10);
-}
-
-const SIGN_OFF_ROLES = [
-  { title: "Prepared by", role: "Field Auditor / Data Steward" },
-  { title: "Reviewed by", role: "EC General Manager" },
-  { title: "Approved by", role: "CEO Portfolio Sponsor (Distribution Utility)" },
-  { title: "Noted by", role: "ERC Compliance Officer (Read-Only)" },
-] as const;
 
 export function ErcReportClient() {
   const headingId = useId();
@@ -102,24 +24,8 @@ export function ErcReportClient() {
     return () => window.clearTimeout(timer);
   }, []);
 
-  const { rows, topFeeders } = buildSegregation();
-  const portfolioPurchased = rows.reduce((acc, r) => acc + r.purchasedKwh, 0);
-  const portfolioMonthlyBleed = rows.reduce((acc, r) => acc + r.monthlyBleedPhp, 0);
-  const portfolioDsl =
-    portfolioPurchased > 0
-      ? rows.reduce((acc, r) => acc + r.totalDslPct * r.purchasedKwh, 0) / portfolioPurchased
-      : 0;
-
-  const tranches = JV_CAPITAL_TRANCHES.map((t) => ({
-    ...t,
-    gate: evaluateTrancheGate(t.dataConfidenceScore, t.rolling3MoDslPct, t.targetDslPct, t.minConfidenceScore, {
-      collectionEfficiencyPct: t.collectionEfficiencyPct,
-      minCollectionEfficiencyPct: t.minCollectionEfficiencyPct,
-    }),
-  }));
-  const lockedAllocation = tranches
-    .filter((t) => t.gate.status === "GATE_LOCKED")
-    .reduce((acc, t) => acc + t.allocatedPhp, 0);
+  const { rows, topFeeders, tranches, portfolioMonthlyBleed, portfolioDsl, lockedAllocation } =
+    buildErcReport();
 
   const cell = "border border-[rgba(160,180,210,0.18)] px-2.5 py-2 print:border-gray-400";
   const head = `${cell} bg-surface-elevated text-xs text-text-muted print:bg-gray-100`;
@@ -348,18 +254,7 @@ export function ErcReportClient() {
           <FileText className="h-4 w-4 text-accent print:hidden" aria-hidden="true" />
           5. Executive sign-off
         </h2>
-        <div className="mt-4 grid gap-8 sm:grid-cols-2">
-          {SIGN_OFF_ROLES.map((s) => (
-            <div key={s.title}>
-              <div className="text-xs text-text-muted">{s.title}</div>
-              <div className="mt-10 border-b border-text-muted print:border-black" />
-              <div className="mt-1.5 flex justify-between text-xs text-text-muted">
-                <span>{s.role}</span>
-                <span>Date: ____________</span>
-              </div>
-            </div>
-          ))}
-        </div>
+        <ErcSignoffPanel />
       </section>
     </article>
   );

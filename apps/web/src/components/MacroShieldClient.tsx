@@ -12,6 +12,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import { MacroScenarioPanel } from "@/components/MacroScenarioPanel";
 import { getCsrfHeaders } from "@/lib/csrf-client";
 import { runDeterministicMacroStress } from "@/lib/domain-engines";
 import { formatPHPCompact } from "@/lib/ph-format";
@@ -392,6 +393,26 @@ export function MacroShieldClient() {
           </div>
         </div>
       </div>
+
+      <MacroScenarioPanel
+        params={{
+          fuel_shock_pct: fuelShockPct,
+          pax_silica_grid_tap_pct: paxSilicaTapPct,
+          pax_silica_peak_demand_mw: paxSilicaPeakMw,
+          el_nino_hydro_derating_pct: hydroDeratePct,
+          psa_hedging_coverage_pct: psaHedgingPct,
+          iterations: 1000,
+          seed: 42,
+        }}
+        onLoad={(p) => {
+          setFuelShockPct(p.fuel_shock_pct);
+          setPaxSilicaTapPct(p.pax_silica_grid_tap_pct);
+          setPaxSilicaPeakMw(p.pax_silica_peak_demand_mw);
+          setHydroDeratePct(p.el_nino_hydro_derating_pct);
+          setPsaHedgingPct(p.psa_hedging_coverage_pct);
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }}
+      />
 
       {/* Native <dialog> ILP Dispatch Advisory Modal (modern-web-guidance dialog) */}
       <dialog

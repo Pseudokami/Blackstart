@@ -3,9 +3,9 @@
 import { useId, useState } from "react";
 import Link from "next/link";
 import { Download, FileText, Lock, ShieldCheck } from "lucide-react";
-import { evaluateTrancheGate } from "@/lib/domain-engines";
 import { formatManilaTimestamp, formatPHP, formatPHPCompact } from "@/lib/ph-format";
-import { JV_CAPITAL_TRANCHES } from "@/lib/ph-grid-data";
+import { TrancheDecisionLog } from "@/components/TrancheDecisionLog";
+import { evaluateTranches } from "@/lib/tranche-evaluation";
 
 export function TrancheGovernanceClient() {
   const headingId = useId();
@@ -19,31 +19,9 @@ export function TrancheGovernanceClient() {
     null,
   );
 
-  const evaluatedRows = JV_CAPITAL_TRANCHES.map((tranche) => {
-    const effectiveConfidence =
-      simulatedConfidenceOverride !== null
-        ? simulatedConfidenceOverride
-        : tranche.dataConfidenceScore;
-    const effectiveCollection =
-      simulatedCollectionOverride !== null
-        ? simulatedCollectionOverride
-        : tranche.collectionEfficiencyPct;
-    const gate = evaluateTrancheGate(
-      effectiveConfidence,
-      tranche.rolling3MoDslPct,
-      tranche.targetDslPct,
-      tranche.minConfidenceScore,
-      {
-        collectionEfficiencyPct: effectiveCollection,
-        minCollectionEfficiencyPct: tranche.minCollectionEfficiencyPct,
-      },
-    );
-    return {
-      ...tranche,
-      effectiveConfidence,
-      effectiveCollection,
-      gate,
-    };
+  const evaluatedRows = evaluateTranches({
+    confidenceOverride: simulatedConfidenceOverride,
+    collectionOverride: simulatedCollectionOverride,
   });
 
   const totalAnnualRecoveredPhp = evaluatedRows.reduce(
@@ -291,6 +269,11 @@ export function TrancheGovernanceClient() {
           </table>
         </div>
       </div>
+
+      <TrancheDecisionLog
+        confidenceOverride={simulatedConfidenceOverride}
+        collectionOverride={simulatedCollectionOverride}
+      />
     </section>
   );
 }

@@ -13,7 +13,10 @@ export type AuditEventType =
   | "auth.signup"
   | "auth.logout"
   | "ingest.csv"
-  | "field.sync";
+  | "field.sync"
+  | "erc.signoff"
+  | "macro.scenario.save"
+  | "tranche.evaluation.record";
 
 /** Append a security audit event. Never throws: auditing must not break the request. */
 export async function recordAuditEvent(input: {
