@@ -13,9 +13,11 @@
 - **Multi-Tenant Isolation:** Every business table MUST enforce PostgreSQL Row-Level Security (RLS) scoped to `organization_id` and verified against JWT claims.
 - **CSV Upload Hardening:** Sanitize all ingested rural Electric Cooperative (EC) CSV/XLSX cells against formula injection (strip leading `=`, `+`, `-`, `@` characters) and enforce a 10 MB upload cap.
 
-## 3. UI & Canvas Performance Guardrails
-- **Antigravity-Style Interactive Mesh:** Implement the cursor-reactive nodal grid using zero-dependency High-DPI HTML5 2D Canvas (`window.devicePixelRatio`), `requestAnimationFrame` with clamped `deltaTime`, and offscreen sprite/node optimization.
-- **Lifecycle & Accessibility:** Pause the animation loop via `IntersectionObserver` and `document.visibilitychange`. Honor `prefers-reduced-motion: reduce` by rendering a static high-contrast schematic grid. Isolate canvas logic in a `'use client'` component guarded against SSR hydration mismatches.
+## 3. UI & Readability Guardrails
+- **No background motion (team decision, 2026-12-11):** The animated "Antigravity" canvas mesh was removed because it hurt readability. Do not reintroduce animated or decorative backgrounds behind content.
+- **Light, high-contrast theme:** Paper background (`--color-page`) with body text at WCAG AA contrast or better. Design tokens live in `src/app/globals.css` `@theme`.
+- **Typography:** Atkinson Hyperlegible Next for UI and body text, Source Serif 4 for headings, Atkinson Hyperlegible Mono only for numeric/tabular data (`tabular-nums-mono`). No tiny uppercase tracked labels below `text-xs`.
+- **Motion:** Honor `prefers-reduced-motion: reduce`. Interactive elements keep visible focus states.
 
 ## 4. Verification Protocol Before Completing Any Phase
 1. Run `npm run typecheck` (`tsc --noEmit`) and `npm run lint` — must exit 0.

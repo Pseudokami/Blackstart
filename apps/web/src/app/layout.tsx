@@ -1,27 +1,28 @@
 import type { Metadata } from "next";
-import { Cormorant_Garamond, Inter, JetBrains_Mono } from "next/font/google";
+import { Atkinson_Hyperlegible_Mono, Atkinson_Hyperlegible_Next, Source_Serif_4 } from "next/font/google";
 import type { ReactNode } from "react";
 import { AppShell } from "@/components/AppShell";
 import { RbacProvider } from "@/lib/rbac";
 import "./globals.css";
 
 // Self-hosted at build time by next/font, so the CSP's font-src 'self' still holds.
-const display = Cormorant_Garamond({
+// Atkinson Hyperlegible was designed by the Braille Institute for low-vision readers;
+// Source Serif 4 is used for titles only; the mono is used only for figures and codes.
+const display = Source_Serif_4({
   subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  variable: "--font-cormorant",
+  variable: "--font-source-serif",
   display: "swap",
 });
 
-const sans = Inter({
+const sans = Atkinson_Hyperlegible_Next({
   subsets: ["latin"],
-  variable: "--font-inter",
+  variable: "--font-atkinson",
   display: "swap",
 });
 
-const mono = JetBrains_Mono({
+const mono = Atkinson_Hyperlegible_Mono({
   subsets: ["latin"],
-  variable: "--font-jetbrains",
+  variable: "--font-atkinson-mono",
   display: "swap",
 });
 
@@ -38,7 +39,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={`${display.variable} ${sans.variable} ${mono.variable}`}>
-      <body className="min-h-screen bg-obsidian text-text-primary antialiased">
+      <body className="min-h-screen bg-page text-text-primary antialiased">
         <RbacProvider>
           <AppShell>{children}</AppShell>
         </RbacProvider>
