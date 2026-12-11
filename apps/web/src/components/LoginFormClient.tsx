@@ -96,7 +96,7 @@ export function LoginFormClient({ nextPath }: { nextPath: string }) {
               if (errorMessage !== null) setErrorMessage(null);
             }}
             aria-invalid={errorMessage !== null ? "true" : undefined}
-            className="min-h-12 border border-[rgba(236,230,218,0.22)] bg-page/90 px-4 py-2.5 text-sm text-text-primary"
+            className="min-h-12 border border-[rgba(160,180,210,0.22)] bg-page/90 px-4 py-2.5 text-sm text-text-primary"
           />
         </div>
 
@@ -138,7 +138,7 @@ export function LoginFormClient({ nextPath }: { nextPath: string }) {
               setPassword(e.target.value);
               if (errorMessage !== null) setErrorMessage(null);
             }}
-            className="min-h-12 border border-[rgba(236,230,218,0.22)] bg-page/90 px-4 py-2.5 text-sm text-text-primary"
+            className="min-h-12 border border-[rgba(160,180,210,0.22)] bg-page/90 px-4 py-2.5 text-sm text-text-primary"
           />
           <span id={passwordConstraintId} className="text-xs text-text-muted">
             Rate-limited endpoint protected by scrypt verification and CSRF double-submit cookies.
@@ -165,14 +165,14 @@ export function LoginFormClient({ nextPath }: { nextPath: string }) {
         <button
           type="button"
           onClick={handleFillDemo}
-          className="inline-flex min-h-11 w-full items-center justify-center gap-2 border border-[rgba(236,230,218,0.22)] bg-surface/80 px-4 py-2.5 text-xs text-accent transition-colors hover:border-accent/45"
+          className="inline-flex min-h-11 w-full items-center justify-center gap-2 border border-[rgba(160,180,210,0.22)] bg-surface/80 px-4 py-2.5 text-xs text-accent transition-colors hover:border-accent/45"
         >
           <KeyRound className="h-3.5 w-3.5" aria-hidden="true" />
           <span>Fill Demo Executive Credentials</span>
         </button>
       </form>
 
-      <p className="mt-6 border-t border-[rgba(236,230,218,0.12)] pt-5 text-center text-xs text-text-muted">
+      <p className="mt-6 border-t border-[rgba(160,180,210,0.12)] pt-5 text-center text-xs text-text-muted">
         Need tenant operator credentials?{" "}
         <Link href="/signup" className="font-semibold text-accent hover:underline">
           Create an executive account

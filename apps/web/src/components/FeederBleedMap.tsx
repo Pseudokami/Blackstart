@@ -45,12 +45,12 @@ const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5));
 
 function driverColor(driver: DisaggregatedFeederResult["dominant_driver"]): string {
   if (driver === "NON_TECHNICAL_PILFERAGE") {
-    return "#E3AD5B";
+    return "#FB923C";
   }
   if (driver === "TECHNICAL_OVERLOAD") {
-    return "#A9B6C8";
+    return "#38BDF8";
   }
-  return "#9CC48E";
+  return "#4ADE80";
 }
 
 export function FeederBleedMap({ feeders }: { feeders: ReadonlyArray<DisaggregatedFeederResult> }) {
@@ -92,7 +92,7 @@ export function FeederBleedMap({ feeders }: { feeders: ReadonlyArray<Disaggregat
     .join(", ");
 
   return (
-    <div className="border border-[rgba(236,230,218,0.14)] bg-surface/90 p-5">
+    <div className="border border-[rgba(160,180,210,0.14)] bg-surface/90 p-5">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 id={titleId} className="font-display text-xl font-semibold text-text-primary">
           Feeder Bleed Map · Central &amp; Southern Luzon
@@ -112,34 +112,34 @@ export function FeederBleedMap({ feeders }: { feeders: ReadonlyArray<Disaggregat
           role="img"
           aria-labelledby={titleId}
           aria-describedby={descId}
-          className="h-auto w-full border border-[rgba(236,230,218,0.12)] bg-page"
+          className="h-auto w-full border border-[rgba(160,180,210,0.12)] bg-page"
         >
           {/* Graticule every degree */}
           {Array.from({ length: 5 }, (_, i) => LON_MIN + 0.3 + i).map((lon) => {
             const { x } = project(LAT_MIN, lon);
             return (
-              <line key={`lon-${lon}`} x1={x} x2={x} y1={0} y2={HEIGHT} stroke="rgba(236,230,218,0.08)" />
+              <line key={`lon-${lon}`} x1={x} x2={x} y1={0} y2={HEIGHT} stroke="rgba(160,180,210,0.08)" />
             );
           })}
           {Array.from({ length: 4 }, (_, i) => LAT_MIN + 0.6 + i).map((lat) => {
             const { y } = project(lat, LON_MIN);
             return (
-              <line key={`lat-${lat}`} x1={0} x2={WIDTH} y1={y} y2={y} stroke="rgba(236,230,218,0.08)" />
+              <line key={`lat-${lat}`} x1={0} x2={WIDTH} y1={y} y2={y} stroke="rgba(160,180,210,0.08)" />
             );
           })}
 
-          <polygon points={outline} fill="rgba(214,185,119,0.06)" stroke="rgba(214,185,119,0.35)" strokeWidth={1.2} />
+          <polygon points={outline} fill="rgba(250,204,21,0.06)" stroke="rgba(250,204,21,0.35)" strokeWidth={1.2} />
 
           {LANDMARKS.map((mark) => {
             const p = project(mark.lat, mark.lon);
             return (
               <g key={mark.label}>
-                <rect x={p.x - 3.5} y={p.y - 3.5} width={7} height={7} fill="#F0ECE3" transform={`rotate(45 ${p.x} ${p.y})`} />
+                <rect x={p.x - 3.5} y={p.y - 3.5} width={7} height={7} fill="#F1F5F9" transform={`rotate(45 ${p.x} ${p.y})`} />
                 <text
                   x={mark.labelSide === "below" ? p.x - 12 : p.x + 9}
                   y={mark.labelSide === "below" ? p.y + 32 : p.y + 4}
                   fontSize={11}
-                  fill="#B8B2A6"
+                  fill="#A8B3C7"
                 >
                   {mark.label}
                 </text>
@@ -157,7 +157,7 @@ export function FeederBleedMap({ feeders }: { feeders: ReadonlyArray<Disaggregat
                 y={p.y - 36}
                 fontSize={12}
                 fontWeight={700}
-                fill="#F0ECE3"
+                fill="#F1F5F9"
                 textAnchor={nearRightEdge ? "end" : "start"}
               >
                 {ec.ecCode}
@@ -176,7 +176,7 @@ export function FeederBleedMap({ feeders }: { feeders: ReadonlyArray<Disaggregat
                 r={pt.r}
                 fill={driverColor(pt.feeder.dominant_driver)}
                 fillOpacity={focused === pt.feeder.feeder_code ? 0.95 : 0.55}
-                stroke={focused === pt.feeder.feeder_code ? "#F0ECE3" : driverColor(pt.feeder.dominant_driver)}
+                stroke={focused === pt.feeder.feeder_code ? "#F1F5F9" : driverColor(pt.feeder.dominant_driver)}
                 strokeWidth={focused === pt.feeder.feeder_code ? 2 : 1}
                 onMouseEnter={() => setFocused(pt.feeder.feeder_code)}
                 onMouseLeave={() => setFocused(null)}
@@ -189,7 +189,7 @@ export function FeederBleedMap({ feeders }: { feeders: ReadonlyArray<Disaggregat
         </svg>
 
         <div className="space-y-3 text-xs">
-          <div className="border border-[rgba(236,230,218,0.14)] bg-page/80 p-3.5" aria-live="polite">
+          <div className="border border-[rgba(160,180,210,0.14)] bg-page/80 p-3.5" aria-live="polite">
             {focusedPoint !== undefined ? (
               <>
                 <div className="font-semibold text-accent">{focusedPoint.feeder.feeder_code}</div>

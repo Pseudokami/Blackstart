@@ -121,12 +121,12 @@ export function ErcReportClient() {
     .filter((t) => t.gate.status === "GATE_LOCKED")
     .reduce((acc, t) => acc + t.allocatedPhp, 0);
 
-  const cell = "border border-[rgba(236,230,218,0.18)] px-2.5 py-2 print:border-gray-400";
+  const cell = "border border-[rgba(160,180,210,0.18)] px-2.5 py-2 print:border-gray-400";
   const head = `${cell} bg-surface-elevated text-xs text-text-muted print:bg-gray-100`;
 
   return (
     <article aria-labelledby={headingId} data-reveal-group="" className="erc-report space-y-7">
-      <div className="module-header flex flex-col items-center gap-5 border-b border-[rgba(236,230,218,0.14)] pb-9 text-center">
+      <div className="module-header flex flex-col items-center gap-5 border-b border-[rgba(160,180,210,0.14)] pb-9 text-center">
         <div className="mx-auto max-w-3xl">
           <span className="text-xs text-accent print:text-black">
             MODULE E · ERC COMPLIANCE FILING
@@ -184,7 +184,7 @@ export function ErcReportClient() {
         ].map((kpi) => (
           <div
             key={kpi.label}
-            className="border border-[rgba(236,230,218,0.14)] bg-surface/90 p-3.5 print:border-gray-400 print:bg-transparent"
+            className="border border-[rgba(160,180,210,0.14)] bg-surface/90 p-3.5 print:border-gray-400 print:bg-transparent"
           >
             <div className="text-xs text-text-muted">{kpi.label}</div>
             <div className="tabular-nums-mono mt-1 text-lg font-bold text-text-primary">{kpi.value}</div>

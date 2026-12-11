@@ -15,7 +15,7 @@ export default async function LoginPage({
 
   return (
     <main className="mx-auto grid min-h-[calc(100vh-76px)] max-w-7xl items-center gap-10 px-5 py-12 sm:px-8 lg:grid-cols-12">
-      <div className="relative hidden min-h-[520px] flex-col justify-between overflow-hidden border border-[rgba(236,230,218,0.16)] bg-surface/50 p-10 lg:col-span-6 lg:flex">
+      <div className="relative hidden min-h-[520px] flex-col justify-between overflow-hidden border border-[rgba(160,180,210,0.16)] bg-surface/50 p-10 lg:col-span-6 lg:flex">
         <AntigravityGridCanvas mode="hero" showControls={false} />
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-linear-to-b from-surface/90 via-surface/30 to-surface/90" />
         <div className="relative z-10 space-y-4">
@@ -31,7 +31,7 @@ export default async function LoginPage({
           </p>
         </div>
 
-        <div className="relative z-10 grid grid-cols-2 gap-4 border-t border-[rgba(236,230,218,0.14)] pt-6 text-xs">
+        <div className="relative z-10 grid grid-cols-2 gap-4 border-t border-[rgba(160,180,210,0.14)] pt-6 text-xs">
           <div>
             <div className="text-text-muted">DEMO ACCOUNT</div>
             <div className="tabular-nums-mono mt-1 text-accent">ceo@meralco-blackstart.ph</div>

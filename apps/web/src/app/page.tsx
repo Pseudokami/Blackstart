@@ -81,10 +81,10 @@ export default function ExecutiveEntryPage() {
   return (
     <main className="flex flex-col">
       {/* Section 1: Spacious Full-Bleed Antigravity Hero */}
-      <section className="relative flex min-h-[80vh] items-center overflow-hidden border-b border-[rgba(236,230,218,0.12)]">
+      <section className="relative flex min-h-[80vh] items-center overflow-hidden border-b border-[rgba(160,180,210,0.12)]">
         <AntigravityGridCanvas mode="hero" showControls={true} />
         {/* Fade the grid out behind the headline so text never sits on moving lines. */}
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_62%_58%_at_50%_50%,rgba(24,25,28,0.96)_0%,rgba(24,25,28,0.8)_55%,rgba(24,25,28,0.2)_100%)]" />
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_62%_58%_at_50%_50%,rgba(11,18,32,0.96)_0%,rgba(11,18,32,0.8)_55%,rgba(11,18,32,0.2)_100%)]" />
 
         <div className="relative z-10 mx-auto w-full max-w-7xl px-5 py-20 sm:px-8 lg:py-28">
           <div data-reveal-group="" className="mx-auto max-w-4xl space-y-7 text-center">
@@ -120,7 +120,7 @@ export default function ExecutiveEntryPage() {
               </Link>
               <Link
                 href="/signup"
-                className="inline-flex items-center gap-2 border border-[rgba(236,230,218,0.24)] bg-surface/85 px-6 py-3.5 text-sm font-semibold text-text-primary transition-colors hover:border-accent/50 hover:bg-surface-elevated"
+                className="inline-flex items-center gap-2 border border-[rgba(160,180,210,0.24)] bg-surface/85 px-6 py-3.5 text-sm font-semibold text-text-primary transition-colors hover:border-accent/50 hover:bg-surface-elevated"
               >
                 <span>Create Executive Account</span>
               </Link>
@@ -130,7 +130,7 @@ export default function ExecutiveEntryPage() {
       </section>
 
       {/* Section 2: Live Luzon Reserve Margin & IEMOP WESM Telemetry Strip */}
-      <section aria-label="Live Luzon Grid Telemetry" className="border-b border-[rgba(236,230,218,0.1)] bg-page/70 py-12">
+      <section aria-label="Live Luzon Grid Telemetry" className="border-b border-[rgba(160,180,210,0.1)] bg-page/70 py-12">
         <div className="mx-auto max-w-7xl px-5 sm:px-8">
           <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
             <span className="text-xs tracking-wider text-accent">
@@ -217,7 +217,7 @@ export default function ExecutiveEntryPage() {
                     <span className="flex h-11 w-11 items-center justify-center border border-accent/35 bg-accent/12 text-accent">
                       <Icon className="h-5 w-5" aria-hidden="true" />
                     </span>
-                    <span className="tabular-nums-mono border border-[rgba(236,230,218,0.18)] px-3 py-1 text-xs text-text-muted">
+                    <span className="tabular-nums-mono border border-[rgba(160,180,210,0.18)] px-3 py-1 text-xs text-text-muted">
                       {pillar.metric}
                     </span>
                   </div>
@@ -240,7 +240,7 @@ export default function ExecutiveEntryPage() {
       {/* Section 4: Partner Rural Electric Cooperative Baseline */}
       <section
         id="ec-portfolio"
-        className="border-y border-[rgba(236,230,218,0.1)] bg-surface/35 py-20"
+        className="border-y border-[rgba(160,180,210,0.1)] bg-surface/35 py-20"
       >
         <div className="mx-auto max-w-7xl px-5 sm:px-8">
           <div data-reveal="" className="flex flex-col items-center gap-4 text-center">
@@ -278,7 +278,7 @@ export default function ExecutiveEntryPage() {
                   {ec.ecName} · {ec.province}
                 </div>
 
-                <dl className="mt-6 grid grid-cols-2 gap-4 border-t border-[rgba(236,230,218,0.12)] pt-5 text-xs">
+                <dl className="mt-6 grid grid-cols-2 gap-4 border-t border-[rgba(160,180,210,0.12)] pt-5 text-xs">
                   <div>
                     <dt className="text-text-muted">Baseline System Loss</dt>
                     <dd className="tabular-nums-mono mt-1 text-lg font-bold text-bleed">
@@ -323,7 +323,7 @@ export default function ExecutiveEntryPage() {
         </div>
       </section>
 
-      <footer className="border-t border-[rgba(236,230,218,0.12)] bg-page/90 py-8">
+      <footer className="border-t border-[rgba(160,180,210,0.12)] bg-page/90 py-8">
         <div className="mx-auto flex max-w-7xl flex-col justify-between gap-4 px-5 text-xs text-text-muted sm:flex-row sm:items-center sm:px-8">
           <span className="">
             BLACKSTART · AIR-GAPPED OT READ-ONLY · RA 10173 COMPLIANT

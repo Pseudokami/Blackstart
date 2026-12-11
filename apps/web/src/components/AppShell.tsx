@@ -67,7 +67,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <AntigravityGridCanvas mode="backdrop" showControls={false} />
         </div>
 
-        <header className="sticky top-0 z-30 border-b border-[rgba(236,230,218,0.12)] bg-page/95">
+        <header className="sticky top-0 z-30 border-b border-[rgba(160,180,210,0.12)] bg-page/95">
           <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-6 sm:px-8">
             <Link href="/" className="flex items-center gap-3 text-text-primary">
               <span className="flex h-9 w-9 items-center justify-center border border-accent/45 bg-accent/12 text-accent">
@@ -113,7 +113,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                     onClick={() => {
                       void logout();
                     }}
-                    className="border border-[rgba(236,230,218,0.22)] bg-surface px-4 py-2.5 text-sm font-medium text-text-muted hover:text-text-primary"
+                    className="border border-[rgba(160,180,210,0.22)] bg-surface px-4 py-2.5 text-sm font-medium text-text-muted hover:text-text-primary"
                   >
                     Sign Out
                   </button>
@@ -122,7 +122,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 <>
                   <Link
                     href="/login"
-                    className="border border-[rgba(236,230,218,0.2)] bg-surface/80 px-5 py-2.5 text-sm font-semibold text-text-primary transition-colors hover:border-accent/45"
+                    className="border border-[rgba(160,180,210,0.2)] bg-surface/80 px-5 py-2.5 text-sm font-semibold text-text-primary transition-colors hover:border-accent/45"
                   >
                     Sign In
                   </Link>
@@ -154,7 +154,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       </div>
 
       {/* Desktop Left Sidebar Rail */}
-      <aside className="relative z-20 hidden w-68 print:hidden! shrink-0 flex-col justify-between border-r border-[rgba(236,230,218,0.14)] bg-page/95 p-5 lg:flex">
+      <aside className="relative z-20 hidden w-68 print:hidden! shrink-0 flex-col justify-between border-r border-[rgba(160,180,210,0.14)] bg-page/95 p-5 lg:flex">
         <div className="space-y-7">
           <Link href="/" className="flex items-center gap-3 px-1">
             <span className="flex h-9 w-9 items-center justify-center border border-accent/45 bg-accent/12 text-accent">
@@ -181,7 +181,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                   className={
                     isActive
                       ? "flex items-start gap-3  border border-accent/40 bg-accent/12 px-3.5 py-3 text-text-primary"
-                      : "flex items-start gap-3  border border-transparent px-3.5 py-3 text-text-muted transition-colors hover:border-[rgba(236,230,218,0.14)] hover:bg-surface/80 hover:text-text-primary"
+                      : "flex items-start gap-3  border border-transparent px-3.5 py-3 text-text-muted transition-colors hover:border-[rgba(160,180,210,0.14)] hover:bg-surface/80 hover:text-text-primary"
                   }
                 >
                   <Icon
@@ -198,7 +198,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
             <Link
               href="/"
-              className="mt-4 flex items-center gap-3 border border-transparent px-3.5 py-2.5 text-xs text-text-muted transition-colors hover:border-[rgba(236,230,218,0.14)] hover:text-text-primary"
+              className="mt-4 flex items-center gap-3 border border-transparent px-3.5 py-2.5 text-xs text-text-muted transition-colors hover:border-[rgba(160,180,210,0.14)] hover:text-text-primary"
             >
               <Compass className="h-4 w-4" aria-hidden="true" />
               <span>Public Executive Overview</span>
@@ -206,8 +206,8 @@ export function AppShell({ children }: { children: ReactNode }) {
           </nav>
         </div>
 
-        <div className="space-y-3 border-t border-[rgba(236,230,218,0.12)] pt-4">
-          <div className="border border-[rgba(236,230,218,0.14)] bg-surface/85 p-3.5">
+        <div className="space-y-3 border-t border-[rgba(160,180,210,0.12)] pt-4">
+          <div className="border border-[rgba(160,180,210,0.14)] bg-surface/85 p-3.5">
             <div className="flex items-center gap-2 text-xs text-pass">
               <UserCheck className="h-3.5 w-3.5" aria-hidden="true" />
               <span>VERIFIED SESSION</span>
@@ -225,7 +225,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             onClick={() => {
               void logout();
             }}
-            className="flex w-full items-center justify-center gap-2 border border-[rgba(236,230,218,0.18)] bg-surface px-3.5 py-2.5 text-xs font-medium text-text-muted transition-colors hover:border-bleed/45 hover:text-bleed"
+            className="flex w-full items-center justify-center gap-2 border border-[rgba(160,180,210,0.18)] bg-surface px-3.5 py-2.5 text-xs font-medium text-text-muted transition-colors hover:border-bleed/45 hover:text-bleed"
           >
             <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Sign Out</span>
@@ -235,7 +235,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       {/* Main Workspace Area */}
       <div className="relative z-10 flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-20 border-b print:hidden border-[rgba(236,230,218,0.12)] bg-page/95">
+        <header className="sticky top-0 z-20 border-b print:hidden border-[rgba(160,180,210,0.12)] bg-page/95">
           <div className="flex flex-wrap items-center justify-between gap-4 px-5 py-5 lg:px-10">
             <div className="flex items-center gap-3">
               <button
@@ -243,7 +243,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 aria-label="Toggle workspace menu"
                 aria-expanded={mobileMenuOpen}
                 onClick={() => setMobileMenuOpen((prev) => !prev)}
-                className="inline-flex h-9 w-9 items-center justify-center border border-[rgba(236,230,218,0.2)] bg-surface text-text-primary lg:hidden"
+                className="inline-flex h-9 w-9 items-center justify-center border border-[rgba(160,180,210,0.2)] bg-surface text-text-primary lg:hidden"
               >
                 {mobileMenuOpen ? (
                   <X className="h-4 w-4" aria-hidden="true" />
@@ -276,7 +276,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 id="rbac-role-select"
                 value={activeRole}
                 onChange={(event) => setActiveRole(event.target.value as BlackstartRole)}
-                className="border border-[rgba(236,230,218,0.22)] bg-surface px-3 py-2 text-sm text-text-primary"
+                className="border border-[rgba(160,180,210,0.22)] bg-surface px-3 py-2 text-sm text-text-primary"
               >
                 {BLACKSTART_ROLES.map((entry) => (
                   <option key={entry.role} value={entry.role}>
@@ -288,7 +288,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </div>
 
           {currentRoleMeta !== undefined && (
-            <div className="border-t border-[rgba(236,230,218,0.1)] bg-surface px-5 py-3 text-sm text-text-muted lg:px-10">
+            <div className="border-t border-[rgba(160,180,210,0.1)] bg-surface px-5 py-3 text-sm text-text-muted lg:px-10">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span>
                   <strong className="text-accent">{currentRoleMeta.badge}</strong> —{" "}
@@ -305,7 +305,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           {mobileMenuOpen && (
             <nav
               aria-label="Mobile workspace navigation"
-              className="border-t border-[rgba(236,230,218,0.14)] bg-surface p-4 lg:hidden"
+              className="border-t border-[rgba(160,180,210,0.14)] bg-surface p-4 lg:hidden"
             >
               <div className="grid gap-2 sm:grid-cols-2">
                 {WORKSPACE_LINKS.map((item) => {
@@ -319,7 +319,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                       className={
                         isActive
                           ? "flex items-center gap-2.5  border border-accent/45 bg-accent/15 px-3 py-2.5 text-xs font-semibold text-accent"
-                          : "flex items-center gap-2.5  border border-[rgba(236,230,218,0.14)] bg-page px-3 py-2.5 text-xs text-text-primary"
+                          : "flex items-center gap-2.5  border border-[rgba(160,180,210,0.14)] bg-page px-3 py-2.5 text-xs text-text-primary"
                       }
                     >
                       <Icon className="h-4 w-4" aria-hidden="true" />

@@ -108,7 +108,7 @@ export function MacroShieldClient() {
 
   return (
     <section aria-labelledby={headingId} data-reveal-group="" className="space-y-6">
-      <div className="module-header flex flex-col items-center gap-5 border-b border-[rgba(236,230,218,0.14)] pb-9 text-center">
+      <div className="module-header flex flex-col items-center gap-5 border-b border-[rgba(160,180,210,0.14)] pb-9 text-center">
         <div className="mx-auto max-w-3xl">
           <span className="text-xs tracking-[0.06em] text-accent">
             MODULE B · EXECUTIVE MACRO &amp; PAX SILICA STRESS SANDBOX
@@ -123,7 +123,7 @@ export function MacroShieldClient() {
         </div>
 
         <div className="flex items-center justify-center gap-2">
-          <span className="tabular-nums-mono border border-[rgba(236,230,218,0.18)] bg-surface px-3 py-1.5 text-xs text-text-muted">
+          <span className="tabular-nums-mono border border-[rgba(160,180,210,0.18)] bg-surface px-3 py-1.5 text-xs text-text-muted">
             {loading ? "SIMULATING..." : `${result.iterations.toLocaleString()} MONTE CARLO PATHS`}
           </span>
           <span className="tabular-nums-mono border border-steel/40 bg-steel/15 px-3 py-1.5 text-xs text-steel">
@@ -176,8 +176,8 @@ export function MacroShieldClient() {
 
       {/* Sliders + Safe CAPEX KPI */}
       <div className="grid gap-6 lg:grid-cols-12">
-        <div className="space-y-5 border border-[rgba(236,230,218,0.14)] bg-surface/90 p-5 lg:col-span-5">
-          <div className="flex items-center gap-2 border-b border-[rgba(236,230,218,0.12)] pb-3">
+        <div className="space-y-5 border border-[rgba(160,180,210,0.14)] bg-surface/90 p-5 lg:col-span-5">
+          <div className="flex items-center gap-2 border-b border-[rgba(160,180,210,0.12)] pb-3">
             <Sliders className="h-4 w-4 text-accent" aria-hidden="true" />
             <h2 className="font-display text-xl font-semibold text-text-primary">Macro Stress Parameters</h2>
           </div>
@@ -200,7 +200,7 @@ export function MacroShieldClient() {
                 step={1}
                 value={fuelShockPct}
                 onChange={(e) => setFuelShockPct(Number(e.target.value))}
-                className="mt-2 w-full accent-[#D6B977]"
+                className="mt-2 w-full accent-[#FACC15]"
               />
             </div>
 
@@ -221,7 +221,7 @@ export function MacroShieldClient() {
                 step={5}
                 value={paxSilicaTapPct}
                 onChange={(e) => setPaxSilicaTapPct(Number(e.target.value))}
-                className="mt-2 w-full accent-[#D6B977]"
+                className="mt-2 w-full accent-[#FACC15]"
               />
               <p className="mt-1 text-xs text-text-muted">
                 0% = 100% on-site BCDA dedicated generation · 100% = full{" "}
@@ -242,7 +242,7 @@ export function MacroShieldClient() {
                       className={
                         paxSilicaPeakMw === option.mw
                           ? " border border-warn/60 bg-warn/15 px-2.5 py-1 text-xs text-warn"
-                          : " border border-[rgba(236,230,218,0.2)] bg-page px-2.5 py-1 text-xs text-text-muted hover:text-text-primary"
+                          : " border border-[rgba(160,180,210,0.2)] bg-page px-2.5 py-1 text-xs text-text-muted hover:text-text-primary"
                       }
                     >
                       {option.label}
@@ -267,7 +267,7 @@ export function MacroShieldClient() {
                 step={1}
                 value={hydroDeratePct}
                 onChange={(e) => setHydroDeratePct(Number(e.target.value))}
-                className="mt-2 w-full accent-[#D6B977]"
+                className="mt-2 w-full accent-[#FACC15]"
               />
             </div>
 
@@ -286,7 +286,7 @@ export function MacroShieldClient() {
                 step={1}
                 value={psaHedgingPct}
                 onChange={(e) => setPsaHedgingPct(Number(e.target.value))}
-                className="mt-2 w-full accent-[#D6B977]"
+                className="mt-2 w-full accent-[#FACC15]"
               />
             </div>
           </div>
@@ -309,7 +309,7 @@ export function MacroShieldClient() {
               </div>
             </div>
 
-            <div className="border border-[rgba(236,230,218,0.14)] bg-surface/90 p-4">
+            <div className="border border-[rgba(160,180,210,0.14)] bg-surface/90 p-4">
               <div className="text-xs text-text-muted">ILP DISPATCH STANDBY</div>
               <div className="tabular-nums-mono mt-2 text-2xl font-bold text-warn">
                 {result.ilp_dispatch_advisory_mw} MW
@@ -320,7 +320,7 @@ export function MacroShieldClient() {
             </div>
           </div>
 
-          <div className="border border-[rgba(236,230,218,0.14)] bg-surface/90 p-5">
+          <div className="border border-[rgba(160,180,210,0.14)] bg-surface/90 p-5">
             <div className="mb-4 flex items-center justify-between">
               <div>
                 <h2 className="font-display text-xl font-semibold text-text-primary">
@@ -340,43 +340,43 @@ export function MacroShieldClient() {
                     data={result.fan_series}
                     margin={{ top: 10, right: 16, left: 0, bottom: 0 }}
                   >
-                    <CartesianGrid stroke="rgba(236,230,218,0.12)" strokeDasharray="3 3" />
+                    <CartesianGrid stroke="rgba(160,180,210,0.12)" strokeDasharray="3 3" />
                     <XAxis
                       dataKey="month_label"
-                      stroke="#B8B2A6"
-                      tick={{ fontSize: 11, fill: "#B8B2A6" }}
+                      stroke="#A8B3C7"
+                      tick={{ fontSize: 11, fill: "#A8B3C7" }}
                     />
                     <YAxis
-                      stroke="#B8B2A6"
-                      tick={{ fontSize: 11, fill: "#B8B2A6" }}
+                      stroke="#A8B3C7"
+                      tick={{ fontSize: 11, fill: "#A8B3C7" }}
                       unit="B"
                     />
                     <Tooltip
                       contentStyle={{
-                        backgroundColor: "#2B2D32",
-                        borderColor: "rgba(236,230,218,0.25)",
-                        color: "#F0ECE3",
+                        backgroundColor: "#1A2438",
+                        borderColor: "rgba(160,180,210,0.25)",
+                        color: "#F1F5F9",
                         fontSize: "12px",
                       }}
                     />
                     <Area
                       type="monotone"
                       dataKey="p90_liquidity_php_b"
-                      stroke="#A9B6C8"
-                      fill="rgba(169, 182, 200, 0.16)"
+                      stroke="#38BDF8"
+                      fill="rgba(56, 189, 248, 0.16)"
                       name="P90 Reserve (₱B)"
                     />
                     <Area
                       type="monotone"
                       dataKey="p10_liquidity_php_b"
-                      stroke="#E3AD5B"
-                      fill="rgba(227, 173, 91, 0.14)"
+                      stroke="#FB923C"
+                      fill="rgba(251, 146, 60, 0.14)"
                       name="P10 Stress (₱B)"
                     />
                     <Line
                       type="monotone"
                       dataKey="p50_liquidity_php_b"
-                      stroke="#D6B977"
+                      stroke="#FACC15"
                       strokeWidth={2.5}
                       dot={false}
                       name="P50 Median (₱B)"
@@ -397,7 +397,7 @@ export function MacroShieldClient() {
       <dialog
         ref={dialogRef}
         aria-labelledby={modalTitleId}
-        className="m-auto w-full max-w-lg border border-[rgba(236,230,218,0.24)] bg-surface p-6 text-text-primary"
+        className="m-auto w-full max-w-lg border border-[rgba(160,180,210,0.24)] bg-surface p-6 text-text-primary"
       >
         <h1 id={modalTitleId} className="font-display text-2xl font-medium text-warn">
           NGCP / DU Interruptible Load Program (ILP) Dispatch Advisory
@@ -410,7 +410,7 @@ export function MacroShieldClient() {
           under {paxSilicaTapPct}% Pax Silica grid draw.
         </p>
 
-        <dl className="mt-4 space-y-2 border border-[rgba(236,230,218,0.14)] bg-page p-4 text-xs">
+        <dl className="mt-4 space-y-2 border border-[rgba(160,180,210,0.14)] bg-page p-4 text-xs">
           <div className="flex justify-between">
             <dt className="text-text-muted">Recommended ILP De-Loading</dt>
             <dd className="tabular-nums-mono font-semibold text-warn">

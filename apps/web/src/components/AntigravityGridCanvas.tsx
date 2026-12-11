@@ -70,9 +70,9 @@ function makeSprite(
 function buildSprites(dpr: number): NodeSprites {
   const size = 26;
   return {
-    standard: makeSprite(size, dpr, "rgba(236, 230, 218, 0.42)", "rgba(169, 182, 200, 0.12)", 1.35),
-    energized: makeSprite(size, dpr, "#D6B977", "rgba(214, 185, 119, 0.5)", 2.2),
-    substation: makeSprite(size, dpr, "rgba(156, 196, 142, 0.75)", "rgba(156, 196, 142, 0.3)", 2.3),
+    standard: makeSprite(size, dpr, "rgba(125, 211, 252, 0.45)", "rgba(56, 189, 248, 0.14)", 1.35),
+    energized: makeSprite(size, dpr, "#FACC15", "rgba(250, 204, 21, 0.5)", 2.2),
+    substation: makeSprite(size, dpr, "rgba(56, 189, 248, 0.9)", "rgba(56, 189, 248, 0.35)", 2.3),
     size,
   };
 }
@@ -197,9 +197,9 @@ export function AntigravityGridCanvas({
       );
       baseGlow.addColorStop(
         0,
-        mode === "hero" ? "rgba(214, 185, 119, 0.06)" : "rgba(169, 182, 200, 0.04)",
+        mode === "hero" ? "rgba(56, 189, 248, 0.08)" : "rgba(56, 189, 248, 0.05)",
       );
-      baseGlow.addColorStop(1, "rgba(24, 25, 28, 0)");
+      baseGlow.addColorStop(1, "rgba(11, 18, 32, 0)");
       ctx.fillStyle = baseGlow;
       ctx.fillRect(0, 0, width, height);
 
@@ -213,9 +213,9 @@ export function AntigravityGridCanvas({
           smoothPointerY,
           230,
         );
-        cursorAura.addColorStop(0, `rgba(214, 185, 119, ${(0.07 * pointerEnergy).toFixed(3)})`);
-        cursorAura.addColorStop(0.5, `rgba(169, 182, 200, ${(0.03 * pointerEnergy).toFixed(3)})`);
-        cursorAura.addColorStop(1, "rgba(24, 25, 28, 0)");
+        cursorAura.addColorStop(0, `rgba(250, 204, 21, ${(0.07 * pointerEnergy).toFixed(3)})`);
+        cursorAura.addColorStop(0.5, `rgba(56, 189, 248, ${(0.03 * pointerEnergy).toFixed(3)})`);
+        cursorAura.addColorStop(1, "rgba(11, 18, 32, 0)");
         ctx.fillStyle = cursorAura;
         ctx.fillRect(0, 0, width, height);
       }
@@ -229,11 +229,11 @@ export function AntigravityGridCanvas({
         const midY = (a.y + b.y) * 0.5;
         const dist = pointerEnergy > 0.01 ? Math.hypot(midX - smoothPointerX, midY - smoothPointerY) : Infinity;
 
-        let stroke = staticFallback ? "rgba(214, 185, 119, 0.12)" : "rgba(236, 230, 218, 0.07)";
+        let stroke = staticFallback ? "rgba(56, 189, 248, 0.14)" : "rgba(56, 189, 248, 0.09)";
         if (!staticFallback && dist < influenceRadius) {
           const falloff = smoothstep(influenceRadius, 0, dist) * pointerEnergy;
           const alpha = (0.07 + falloff * 0.33).toFixed(3);
-          stroke = `rgba(214, 185, 119, ${alpha})`;
+          stroke = `rgba(250, 204, 21, ${alpha})`;
         }
 
         ctx.strokeStyle = stroke;
@@ -270,7 +270,7 @@ export function AntigravityGridCanvas({
         if (ping === undefined) {
           continue;
         }
-        ctx.strokeStyle = `rgba(214, 185, 119, ${(ping.alpha * 0.5).toFixed(3)})`;
+        ctx.strokeStyle = `rgba(250, 204, 21, ${(ping.alpha * 0.5).toFixed(3)})`;
         ctx.lineWidth = 1;
         ctx.beginPath();
         ctx.arc(ping.x, ping.y, ping.radius, 0, Math.PI * 2);
@@ -517,7 +517,7 @@ export function AntigravityGridCanvas({
           <button
             type="button"
             onClick={() => setIsUserPaused((prev) => !prev)}
-            className="border border-[rgba(236,230,218,0.2)] bg-surface px-3 py-1.5 text-xs text-accent transition-colors hover:border-accent/50 hover:bg-surface-elevated"
+            className="border border-[rgba(160,180,210,0.2)] bg-surface px-3 py-1.5 text-xs text-accent transition-colors hover:border-accent/50 hover:bg-surface-elevated"
           >
             {isUserPaused ? "Resume background" : "Pause background"}
           </button>
