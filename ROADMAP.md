@@ -42,7 +42,7 @@ Legend: `[x]` done · `[ ]` to do · `[~]` partly done, see the note
 ### A5. Ship it
 - [x] `README.md`: what it is, how to run it, the demo login, the architecture, and which parts are demo-grade
 - [x] Re-run all checks, then commit and push to `Pseudokami/Blackstart`. **Don't commit the memos, the PDFs or `.env.local`**
-- [ ] Optional: deploy to Vercel (needs the team's Vercel login)
+- [x] Deploy to Vercel: https://blackstart-mauve.vercel.app (auto-deploys from `main`)
 
 ---
 
@@ -87,11 +87,11 @@ Backup: if the Python service is down, every screen still works on the TypeScrip
 ## Part D: After the deadline (production readiness)
 
 ### Database
-- [ ] Set up Postgres (Supabase or Neon), run migrations 001–004, set `DATABASE_URL`
-- [ ] Store users in `public.users` (they currently live in memory and disappear on restart)
-- [ ] Save uploads, field inspections (`INSERT ... ON CONFLICT (id) DO NOTHING`) and audit log entries
+- [ ] Set up Postgres (Neon via Vercel Storage), run migrations 001–005, set `DATABASE_URL` (code and migrations ready; waiting on the database)
+- [x] Store users in `public.users`
+- [x] Save uploads, field inspections (`INSERT ... ON CONFLICT (id) DO NOTHING`) and audit log entries
 - [ ] Load cooperatives, feeders, telemetry, tranches and WESM price curves from Postgres instead of `ph-grid-data.ts`
-- [ ] Test that one organization can't read another's rows (row-level security)
+- [x] Test that one organization can't read another's rows (row-level security; checked against a local Postgres, 9/9)
 
 ### Accounts and security
 - [ ] Remove the demo account and the fill-credentials button, or put them behind a flag

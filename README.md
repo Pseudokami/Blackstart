@@ -75,16 +75,30 @@ apps/web            Next.js 16 (App Router) + React 19 + Tailwind 4 + Zod 4
   src/proxy.ts        route guard: signed-in session required for /dashboard, /field, /api/v1
   src/lib             domain engines (TypeScript fallback), auth, CSV hardening, privacy hashing
 services/analytics  FastAPI: Isolation Forest feeder disaggregation, Monte Carlo macro stress
-db/migrations       PostgreSQL 18 schema with row-level security per organization (not yet wired in)
+db/migrations       PostgreSQL schema with row-level security per organization (applied by apps/web/scripts/db-migrate.mjs)
 ```
 
 The web app calls the analytics service from the server with a ~2-second timeout. If the service is slow or down, it falls back to TypeScript implementations of the same calculations, so the demo never breaks.
+
+## Deployment (Vercel + Neon Postgres)
+
+Production: https://blackstart-mauve.vercel.app (Vercel project `blackstart`, root directory `apps/web`, region `sin1` Singapore). Every push to `main` deploys.
+
+- **Database:** Neon Postgres attached through the Vercel Storage tab, which sets `DATABASE_URL` and `DATABASE_URL_UNPOOLED`.
+- **Migrations:** `apps/web/vercel.json` runs `node scripts/db-migrate.mjs` before `next build`. It applies each file in `db/migrations/` once (tracked in `schema_migrations`) and seeds the demo account.
+- **Secrets:** `BLACKSTART_SESSION_SECRET` and `BLACKSTART_TENANT_SALT` are set in the Vercel project (Production and Preview).
+- **Row-level security:** the app runs every query as the `blackstart_app` role (no RLS bypass) with the tenant claim set, so isolation holds even though it connects with the database owner's login.
+- **Python service:** not deployed. The web app falls back to its TypeScript engines (`engine_source: ts-fallback`).
+- **Checks:** `/api/health` reports `database.mode` (`postgres` or `memory`) and whether it is connected.
+
+To run migrations by hand against any database: `DATABASE_URL=... node apps/web/scripts/db-migrate.mjs`.
 
 ## What is demo-grade
 
 These are known and tracked in [ROADMAP.md](ROADMAP.md) Part D:
 
-- Dashboards use the generated dataset in `apps/web/src/lib/ph-grid-data.ts`. The Postgres schema exists but isn't connected yet.
-- Accounts are held in server memory and reset on restart. Everyone signs up into the same demo organization.
-- Field sync acknowledges inspections but doesn't store them server-side yet.
+- Dashboards still read the generated dataset in `apps/web/src/lib/ph-grid-data.ts`. The same data is seeded into Postgres (migration 003) but the charts don't query it yet.
+- Everyone signs up into the same demo organization.
+- Rate limits are per server instance (in memory), not shared across Vercel functions.
+- Without `DATABASE_URL` (local development), accounts and uploads live in server memory and reset on restart. The dashboard header shows which mode is active.
 - The "View as" role switcher previews other roles' screens. API permissions always follow the signed-in role.
