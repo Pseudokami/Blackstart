@@ -1,20 +1,28 @@
 @import "tailwindcss";
 
+/*
+ * Blackstart design language: ash, bone and a single gold thread.
+ * Sharp edges, hairline rules, serif display type over a dense mono data layer.
+ * Every surface is flat; hierarchy comes from type, spacing and 1px lines.
+ */
 @theme {
-  --color-obsidian: #06090F;
-  --color-surface: #0D131F;
-  --color-surface-elevated: #121B2D;
-  --color-border-hairline: rgba(148, 163, 184, 0.14);
-  --color-cyan-live: #22D3EE;
-  --color-indigo-sync: #6366F1;
-  --color-emerald-stable: #10B981;
-  --color-amber-alert: #F59E0B;
-  --color-red-bleed: #EF4444;
-  --color-text-primary: #F1F5F9;
-  --color-text-muted: #94A3B8;
+  --color-obsidian: #0A0A09;
+  --color-surface: #111110;
+  --color-surface-elevated: #191917;
+  --color-border-hairline: rgba(200, 192, 176, 0.14);
+  --color-accent: #C9B27C;
+  --color-steel: #8E98A8;
+  --color-pass: #8FA582;
+  --color-warn: #D19A4A;
+  --color-bleed: #B5483D;
+  --color-text-primary: #E8E4DA;
+  --color-text-muted: #8C877C;
+}
 
-  --font-sans: "Inter", "Plus Jakarta Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
-  --font-mono: "JetBrains Mono", "Cascadia Code", ui-monospace, SFMono-Regular, monospace;
+@theme inline {
+  --font-sans: var(--font-inter), "Segoe UI", system-ui, sans-serif;
+  --font-display: var(--font-cormorant), "Cormorant Garamond", Georgia, serif;
+  --font-mono: var(--font-jetbrains), "Cascadia Code", ui-monospace, monospace;
 }
 
 :root {
@@ -32,24 +40,40 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+::selection {
+  background: rgba(201, 178, 124, 0.32);
+  color: var(--color-text-primary);
+}
+
 .tabular-nums-mono {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
 }
 
-.glass-panel {
-  background: linear-gradient(180deg, rgba(18, 27, 45, 0.72) 0%, rgba(13, 19, 31, 0.88) 100%);
-  border: 1px solid rgba(148, 163, 184, 0.15);
-  box-shadow:
-    inset 0 1px 0 rgba(241, 245, 249, 0.05),
-    0 20px 45px -24px rgba(0, 0, 0, 0.75);
-  backdrop-filter: blur(14px);
+/* Flat panels: no blur, no glow; a hairline frame only. */
+.glass-panel,
+.glass-card {
+  background: var(--color-surface);
+  border: 1px solid rgba(200, 192, 176, 0.14);
 }
 
-.glass-card {
-  background: rgba(13, 19, 31, 0.82);
-  border: 1px solid rgba(148, 163, 184, 0.14);
-  backdrop-filter: blur(12px);
+/*
+ * Page title rule: a hairline under each module header with a small gold
+ * diamond at its left end.
+ */
+.module-header {
+  position: relative;
+}
+
+.module-header::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -4px;
+  width: 7px;
+  height: 7px;
+  background: var(--color-accent);
+  transform: rotate(45deg);
 }
 
 .visually-hidden {
@@ -65,7 +89,7 @@ body {
 }
 
 :where(a, button, input, select, textarea, [tabindex]):focus-visible {
-  outline: 2px solid var(--color-cyan-live);
+  outline: 1px solid var(--color-accent);
   outline-offset: 2px;
 }
 
@@ -75,8 +99,7 @@ dialog:modal {
 }
 
 dialog::backdrop {
-  background: rgba(6, 9, 15, 0.78);
-  backdrop-filter: blur(6px);
+  background: rgba(10, 10, 9, 0.86);
   overflow: hidden;
   overscroll-behavior: contain;
 }
@@ -110,7 +133,7 @@ dialog::backdrop {
   }
 
   .interactive-lift:hover {
-    transform: translateY(-2px);
+    border-color: rgba(201, 178, 124, 0.45);
   }
 }
 
@@ -137,15 +160,14 @@ dialog::backdrop {
 
   .responsive-grid-table tr {
     margin-block-end: 0.875rem;
-    border: 1px solid rgba(148, 163, 184, 0.16);
-    border-radius: 0.5rem;
+    border: 1px solid rgba(200, 192, 176, 0.16);
     padding: 0.5rem 0.75rem;
-    background: rgba(13, 19, 31, 0.75);
+    background: var(--color-surface);
   }
 
   .responsive-grid-table td[data-label]::before {
     content: attr(data-label) ": ";
-    color: #94a3b8;
+    color: var(--color-text-muted);
     font-weight: 500;
     margin-inline-end: 0.35rem;
   }

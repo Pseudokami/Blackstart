@@ -121,17 +121,17 @@ export function ErcReportClient() {
     .filter((t) => t.gate.status === "GATE_LOCKED")
     .reduce((acc, t) => acc + t.allocatedPhp, 0);
 
-  const cell = "border border-[rgba(148,163,184,0.18)] px-2.5 py-2 print:border-gray-400";
+  const cell = "border border-[rgba(200,192,176,0.18)] px-2.5 py-2 print:border-gray-400";
   const head = `${cell} bg-surface-elevated font-mono text-[11px] text-text-muted print:bg-gray-100`;
 
   return (
     <article aria-labelledby={headingId} className="erc-report space-y-7">
-      <div className="flex flex-col justify-between gap-4 border-b border-[rgba(148,163,184,0.14)] pb-5 sm:flex-row sm:items-end">
+      <div className="module-header flex flex-col justify-between gap-4 border-b border-[rgba(200,192,176,0.14)] pb-6 sm:flex-row sm:items-end">
         <div>
-          <span className="font-mono text-xs text-cyan-live print:text-black">
+          <span className="font-mono text-xs text-accent print:text-black">
             MODULE E · ERC COMPLIANCE FILING
           </span>
-          <h1 id={headingId} className="mt-1 text-2xl font-bold tracking-tight text-text-primary">
+          <h1 id={headingId} className="mt-3 font-display text-4xl font-medium leading-tight text-text-primary">
             Distribution System Loss Segregation Report
           </h1>
           <p className="mt-1 text-sm text-text-muted">
@@ -163,14 +163,14 @@ export function ErcReportClient() {
         <button
           type="button"
           onClick={() => window.print()}
-          className="inline-flex items-center gap-1.5 self-start rounded-lg border border-cyan-live/45 bg-cyan-live/15 px-3.5 py-2 font-mono text-xs font-semibold text-cyan-live hover:bg-cyan-live/25 sm:self-end print:hidden"
+          className="inline-flex items-center gap-1.5 self-start border border-accent/45 bg-accent/15 px-3.5 py-2 font-mono text-xs font-semibold text-accent hover:bg-accent/25 sm:self-end print:hidden"
         >
           <Printer className="h-3.5 w-3.5" aria-hidden="true" />
           <span>Save as PDF / Print</span>
         </button>
       </div>
 
-      <p className="rounded-lg border border-amber-alert/40 bg-amber-alert/10 px-4 py-2.5 text-xs text-amber-alert print:border-gray-500 print:bg-transparent print:text-black">
+      <p className="border border-warn/40 bg-warn/10 px-4 py-2.5 text-xs text-warn print:border-gray-500 print:bg-transparent print:text-black">
         Synthetic demonstration dataset. Cooperative names are used for illustration only; every
         figure below is generated and does not describe any cooperative&apos;s actual performance.
       </p>
@@ -184,7 +184,7 @@ export function ErcReportClient() {
         ].map((kpi) => (
           <div
             key={kpi.label}
-            className="rounded-lg border border-[rgba(148,163,184,0.14)] bg-surface/90 p-3.5 print:border-gray-400 print:bg-transparent"
+            className="border border-[rgba(200,192,176,0.14)] bg-surface/90 p-3.5 print:border-gray-400 print:bg-transparent"
           >
             <div className="font-mono text-[10px] text-text-muted">{kpi.label}</div>
             <div className="tabular-nums-mono mt-1 text-lg font-bold text-text-primary">{kpi.value}</div>
@@ -193,7 +193,7 @@ export function ErcReportClient() {
       </section>
 
       <section aria-labelledby={`${headingId}-seg`} className="space-y-2">
-        <h2 id={`${headingId}-seg`} className="text-sm font-semibold text-text-primary">
+        <h2 id={`${headingId}-seg`} className="text-[11px] font-medium uppercase tracking-[0.16em] text-text-primary">
           1. Loss segregation by electric cooperative
         </h2>
         <div className="table-region overflow-x-auto">
@@ -227,11 +227,11 @@ export function ErcReportClient() {
                   <td className={cell}>{r.totalDslPct.toFixed(2)}%</td>
                   <td className={cell}>{r.technicalPct.toFixed(2)}%</td>
                   <td className={cell}>{r.nonTechnicalPct.toFixed(2)}%</td>
-                  <td className={`${cell} whitespace-nowrap ${r.excessPct > 0 ? "text-red-bleed print:text-black print:font-bold" : ""}`}>
+                  <td className={`${cell} whitespace-nowrap ${r.excessPct > 0 ? "text-bleed print:text-black print:font-bold" : ""}`}>
                     {r.excessPct.toFixed(2)} pp
                   </td>
                   <td className={cell}>{formatPHP(r.monthlyBleedPhp)}</td>
-                  <td className={`${cell} ${r.dataConfidenceScore < 95 ? "text-amber-alert print:text-black print:font-bold" : ""}`}>
+                  <td className={`${cell} ${r.dataConfidenceScore < 95 ? "text-warn print:text-black print:font-bold" : ""}`}>
                     {r.dataConfidenceScore.toFixed(1)}%
                   </td>
                 </tr>
@@ -246,7 +246,7 @@ export function ErcReportClient() {
       </section>
 
       <section aria-labelledby={`${headingId}-top`} className="space-y-2 print:break-inside-avoid">
-        <h2 id={`${headingId}-top`} className="text-sm font-semibold text-text-primary">
+        <h2 id={`${headingId}-top`} className="text-[11px] font-medium uppercase tracking-[0.16em] text-text-primary">
           2. Top 10 feeders by unrecovered cost (priority CAPEX targets)
         </h2>
         <div className="table-region overflow-x-auto">
@@ -282,7 +282,7 @@ export function ErcReportClient() {
       </section>
 
       <section aria-labelledby={`${headingId}-gates`} className="space-y-2 print:break-inside-avoid">
-        <h2 id={`${headingId}-gates`} className="text-sm font-semibold text-text-primary">
+        <h2 id={`${headingId}-gates`} className="text-[11px] font-medium uppercase tracking-[0.16em] text-text-primary">
           3. Capital tranche gate status
         </h2>
         <div className="table-region overflow-x-auto">
@@ -312,7 +312,7 @@ export function ErcReportClient() {
                   <td className={cell}>{t.dataConfidenceScore.toFixed(1)}%</td>
                   <td className={cell}>{t.collectionEfficiencyPct.toFixed(1)}%</td>
                   <td
-                    className={`${cell} font-semibold ${t.gate.status === "RELEASED" ? "text-emerald-stable" : "text-amber-alert"} print:text-black`}
+                    className={`${cell} font-semibold ${t.gate.status === "RELEASED" ? "text-pass" : "text-warn"} print:text-black`}
                   >
                     {t.gate.status}
                   </td>
@@ -328,7 +328,7 @@ export function ErcReportClient() {
       </section>
 
       <section aria-labelledby={`${headingId}-privacy`} className="space-y-1.5 text-xs text-text-muted print:break-inside-avoid">
-        <h2 id={`${headingId}-privacy`} className="text-sm font-semibold text-text-primary">
+        <h2 id={`${headingId}-privacy`} className="text-[11px] font-medium uppercase tracking-[0.16em] text-text-primary">
           4. Data privacy and method
         </h2>
         <p>
@@ -344,8 +344,8 @@ export function ErcReportClient() {
       </section>
 
       <section aria-labelledby={`${headingId}-sign`} className="print:break-inside-avoid">
-        <h2 id={`${headingId}-sign`} className="flex items-center gap-2 text-sm font-semibold text-text-primary">
-          <FileText className="h-4 w-4 text-cyan-live print:hidden" aria-hidden="true" />
+        <h2 id={`${headingId}-sign`} className="flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.16em] text-text-primary">
+          <FileText className="h-4 w-4 text-accent print:hidden" aria-hidden="true" />
           5. Executive sign-off
         </h2>
         <div className="mt-4 grid gap-8 sm:grid-cols-2">

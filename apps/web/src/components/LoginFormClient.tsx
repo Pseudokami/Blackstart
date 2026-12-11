@@ -54,13 +54,13 @@ export function LoginFormClient({ nextPath }: { nextPath: string }) {
   }
 
   return (
-    <div className="glass-panel w-full max-w-md rounded-2xl p-7 sm:p-9">
-      <div className="inline-flex items-center gap-2 rounded-full border border-emerald-stable/35 bg-emerald-stable/10 px-3 py-1 font-mono text-[11px] text-emerald-stable">
+    <div className="glass-panel w-full max-w-md p-7 sm:p-9">
+      <div className="inline-flex items-center gap-2 border border-pass/35 bg-pass/10 px-3 py-1 font-mono text-[11px] text-pass">
         <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
         <span>HMAC-SHA256 HTTPONLY SESSION</span>
       </div>
 
-      <h1 id={headingId} className="mt-4 text-2xl font-bold tracking-tight text-text-primary">
+      <h1 id={headingId} className="mt-4 font-display text-3xl font-medium leading-tight text-text-primary">
         Sign In to Blackstart
       </h1>
       <p className="mt-1.5 text-sm text-text-muted">
@@ -96,7 +96,7 @@ export function LoginFormClient({ nextPath }: { nextPath: string }) {
               if (errorMessage !== null) setErrorMessage(null);
             }}
             aria-invalid={errorMessage !== null ? "true" : undefined}
-            className="min-h-12 rounded-xl border border-[rgba(148,163,184,0.22)] bg-obsidian/90 px-4 py-2.5 text-sm text-text-primary"
+            className="min-h-12 border border-[rgba(200,192,176,0.22)] bg-obsidian/90 px-4 py-2.5 text-sm text-text-primary"
           />
         </div>
 
@@ -111,7 +111,7 @@ export function LoginFormClient({ nextPath }: { nextPath: string }) {
               aria-label={showPassword ? "Hide password" : "Show password"}
               aria-describedby={toggleWarningId}
               onClick={() => setShowPassword((prev) => !prev)}
-              className="inline-flex items-center gap-1 font-mono text-[11px] text-cyan-live hover:underline"
+              className="inline-flex items-center gap-1 font-mono text-[11px] text-accent hover:underline"
             >
               {showPassword ? (
                 <EyeOff className="h-3.5 w-3.5" aria-hidden="true" />
@@ -138,7 +138,7 @@ export function LoginFormClient({ nextPath }: { nextPath: string }) {
               setPassword(e.target.value);
               if (errorMessage !== null) setErrorMessage(null);
             }}
-            className="min-h-12 rounded-xl border border-[rgba(148,163,184,0.22)] bg-obsidian/90 px-4 py-2.5 text-sm text-text-primary"
+            className="min-h-12 border border-[rgba(200,192,176,0.22)] bg-obsidian/90 px-4 py-2.5 text-sm text-text-primary"
           />
           <span id={passwordConstraintId} className="text-[11px] text-text-muted">
             Rate-limited endpoint protected by scrypt verification and CSRF double-submit cookies.
@@ -147,7 +147,7 @@ export function LoginFormClient({ nextPath }: { nextPath: string }) {
 
         <div role="status" aria-live="polite">
           {errorMessage !== null && (
-            <div className="rounded-xl border border-red-bleed/50 bg-red-bleed/12 px-4 py-2.5 text-xs text-red-bleed">
+            <div className="border border-bleed/50 bg-bleed/12 px-4 py-2.5 text-xs text-bleed">
               {errorMessage}
             </div>
           )}
@@ -156,7 +156,7 @@ export function LoginFormClient({ nextPath }: { nextPath: string }) {
         <button
           type="submit"
           disabled={submitting}
-          className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-cyan-live px-5 py-3 text-sm font-semibold text-obsidian transition-colors hover:bg-cyan-live/90 disabled:opacity-60"
+          className="inline-flex min-h-12 w-full items-center justify-center gap-2 border border-accent bg-transparent uppercase tracking-[0.14em] px-5 py-3 text-sm font-semibold text-accent transition-colors hover:bg-accent hover:text-obsidian disabled:opacity-60"
         >
           <span>{submitting ? "Verifying Credentials..." : "Sign In to Console"}</span>
           <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -165,16 +165,16 @@ export function LoginFormClient({ nextPath }: { nextPath: string }) {
         <button
           type="button"
           onClick={handleFillDemo}
-          className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-[rgba(148,163,184,0.22)] bg-surface/80 px-4 py-2.5 font-mono text-xs text-cyan-live transition-colors hover:border-cyan-live/45"
+          className="inline-flex min-h-11 w-full items-center justify-center gap-2 border border-[rgba(200,192,176,0.22)] bg-surface/80 px-4 py-2.5 font-mono text-xs text-accent transition-colors hover:border-accent/45"
         >
           <KeyRound className="h-3.5 w-3.5" aria-hidden="true" />
           <span>Fill Demo Executive Credentials</span>
         </button>
       </form>
 
-      <p className="mt-6 border-t border-[rgba(148,163,184,0.12)] pt-5 text-center text-xs text-text-muted">
+      <p className="mt-6 border-t border-[rgba(200,192,176,0.12)] pt-5 text-center text-xs text-text-muted">
         Need tenant operator credentials?{" "}
-        <Link href="/signup" className="font-semibold text-cyan-live hover:underline">
+        <Link href="/signup" className="font-semibold text-accent hover:underline">
           Create an executive account
         </Link>
       </p>

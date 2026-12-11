@@ -76,13 +76,13 @@ export function SignupFormClient() {
   }
 
   return (
-    <div className="glass-panel w-full max-w-lg rounded-2xl p-7 sm:p-9">
-      <div className="inline-flex items-center gap-2 rounded-full border border-cyan-live/35 bg-cyan-live/10 px-3 py-1 font-mono text-[11px] text-cyan-live">
+    <div className="glass-panel w-full max-w-lg p-7 sm:p-9">
+      <div className="inline-flex items-center gap-2 border border-accent/35 bg-accent/10 px-3 py-1 font-mono text-[11px] text-accent">
         <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
         <span>SCRYPT + MULTI-TENANT RLS PROVISIONING</span>
       </div>
 
-      <h1 id={headingId} className="mt-4 text-2xl font-bold tracking-tight text-text-primary">
+      <h1 id={headingId} className="mt-4 font-display text-3xl font-medium leading-tight text-text-primary">
         Create Blackstart Operator Account
       </h1>
       <p className="mt-1.5 text-sm text-text-muted">
@@ -112,7 +112,7 @@ export function SignupFormClient() {
             enterKeyHint="next"
             value={fullName}
             onChange={(e) => setFullName(e.target.value)}
-            className="min-h-11 rounded-xl border border-[rgba(148,163,184,0.22)] bg-obsidian/90 px-4 py-2 text-sm text-text-primary"
+            className="min-h-11 border border-[rgba(200,192,176,0.22)] bg-obsidian/90 px-4 py-2 text-sm text-text-primary"
           />
         </div>
 
@@ -133,7 +133,7 @@ export function SignupFormClient() {
               enterKeyHint="next"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="min-h-11 rounded-xl border border-[rgba(148,163,184,0.22)] bg-obsidian/90 px-4 py-2 text-sm text-text-primary"
+              className="min-h-11 border border-[rgba(200,192,176,0.22)] bg-obsidian/90 px-4 py-2 text-sm text-text-primary"
             />
           </div>
 
@@ -150,7 +150,7 @@ export function SignupFormClient() {
               enterKeyHint="next"
               value={organizationName}
               onChange={(e) => setOrganizationName(e.target.value)}
-              className="min-h-11 rounded-xl border border-[rgba(148,163,184,0.22)] bg-obsidian/90 px-4 py-2 text-sm text-text-primary"
+              className="min-h-11 border border-[rgba(200,192,176,0.22)] bg-obsidian/90 px-4 py-2 text-sm text-text-primary"
             />
           </div>
         </div>
@@ -164,7 +164,7 @@ export function SignupFormClient() {
             name="role"
             value={role}
             onChange={(e) => setRole(e.target.value as BlackstartRole)}
-            className="min-h-11 rounded-xl border border-[rgba(148,163,184,0.22)] bg-obsidian/90 px-4 py-2 text-sm text-text-primary"
+            className="min-h-11 border border-[rgba(200,192,176,0.22)] bg-obsidian/90 px-4 py-2 text-sm text-text-primary"
           >
             {BLACKSTART_ROLES.map((item) => (
               <option key={item.role} value={item.role}>
@@ -185,7 +185,7 @@ export function SignupFormClient() {
               aria-label={showPassword ? "Hide password" : "Show password"}
               aria-describedby={toggleWarningId}
               onClick={() => setShowPassword((prev) => !prev)}
-              className="inline-flex items-center gap-1 font-mono text-[11px] text-cyan-live hover:underline"
+              className="inline-flex items-center gap-1 font-mono text-[11px] text-accent hover:underline"
             >
               {showPassword ? (
                 <EyeOff className="h-3.5 w-3.5" aria-hidden="true" />
@@ -213,7 +213,7 @@ export function SignupFormClient() {
               setPassword(e.target.value);
               if (errorMessage !== null) setErrorMessage(null);
             }}
-            className="min-h-11 rounded-xl border border-[rgba(148,163,184,0.22)] bg-obsidian/90 px-4 py-2 text-sm text-text-primary"
+            className="min-h-11 border border-[rgba(200,192,176,0.22)] bg-obsidian/90 px-4 py-2 text-sm text-text-primary"
           />
 
           <div className="flex items-center justify-between gap-3 pt-1">
@@ -221,12 +221,12 @@ export function SignupFormClient() {
               {[1, 2, 3, 4].map((step) => (
                 <span
                   key={step}
-                  className={`h-1.5 rounded-full ${
+                  className={`h-1.5  ${
                     strength.score >= step
                       ? strength.score >= 4
-                        ? "bg-emerald-stable"
-                        : "bg-cyan-live"
-                      : "bg-[rgba(148,163,184,0.18)]"
+                        ? "bg-pass"
+                        : "bg-accent"
+                      : "bg-[rgba(200,192,176,0.18)]"
                   }`}
                 />
               ))}
@@ -241,7 +241,7 @@ export function SignupFormClient() {
 
         <div role="status" aria-live="polite">
           {errorMessage !== null && (
-            <div className="rounded-xl border border-red-bleed/50 bg-red-bleed/12 px-4 py-2.5 text-xs text-red-bleed">
+            <div className="border border-bleed/50 bg-bleed/12 px-4 py-2.5 text-xs text-bleed">
               {errorMessage}
             </div>
           )}
@@ -250,16 +250,16 @@ export function SignupFormClient() {
         <button
           type="submit"
           disabled={submitting}
-          className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-cyan-live px-5 py-3 text-sm font-semibold text-obsidian transition-colors hover:bg-cyan-live/90 disabled:opacity-60"
+          className="inline-flex min-h-12 w-full items-center justify-center gap-2 border border-accent bg-transparent uppercase tracking-[0.14em] px-5 py-3 text-sm font-semibold text-accent transition-colors hover:bg-accent hover:text-obsidian disabled:opacity-60"
         >
           <span>{submitting ? "Provisioning Account..." : "Create Account & Launch"}</span>
           <ArrowRight className="h-4 w-4" aria-hidden="true" />
         </button>
       </form>
 
-      <p className="mt-6 border-t border-[rgba(148,163,184,0.12)] pt-5 text-center text-xs text-text-muted">
+      <p className="mt-6 border-t border-[rgba(200,192,176,0.12)] pt-5 text-center text-xs text-text-muted">
         Already provisioned?{" "}
-        <Link href="/login" className="font-semibold text-cyan-live hover:underline">
+        <Link href="/login" className="font-semibold text-accent hover:underline">
           Sign in to your workspace
         </Link>
       </p>

@@ -81,17 +81,17 @@ export default function ExecutiveEntryPage() {
   return (
     <main className="flex flex-col">
       {/* Section 1: Spacious Full-Bleed Antigravity Hero */}
-      <section className="relative flex min-h-[80vh] items-center overflow-hidden border-b border-[rgba(148,163,184,0.12)]">
+      <section className="relative flex min-h-[80vh] items-center overflow-hidden border-b border-[rgba(200,192,176,0.12)]">
         <AntigravityGridCanvas mode="hero" showControls={true} />
 
         <div className="relative z-10 mx-auto w-full max-w-7xl px-5 py-20 sm:px-8 lg:py-28">
           <div className="max-w-3xl space-y-7">
-            <div className="inline-flex items-center gap-2.5 rounded-full border border-cyan-live/35 bg-surface/85 px-4 py-1.5 font-mono text-xs text-cyan-live backdrop-blur-md">
-              <span className="signal-dot h-2 w-2 rounded-full bg-emerald-stable" aria-hidden="true" />
+            <div className="inline-flex items-center gap-2.5 border border-accent/35 bg-surface/85 px-4 py-1.5 font-mono text-xs text-accent">
+              <span className="signal-dot h-2 w-2 bg-pass" aria-hidden="true" />
               <span>PHILIPPINE DISTRIBUTION UTILITY CAPITAL GOVERNANCE DSS</span>
             </div>
 
-            <h1 className="text-4xl font-bold tracking-tight text-text-primary sm:text-6xl sm:leading-[1.08]">
+            <h1 className="font-display text-5xl font-medium leading-[1.04] text-text-primary sm:text-7xl">
               Stabilize Rural Electric Cooperatives Without Risking Core Grid Liquidity.
             </h1>
 
@@ -111,7 +111,7 @@ export default function ExecutiveEntryPage() {
             <div className="flex flex-wrap items-center gap-4 pt-2">
               <Link
                 href="/dashboard/macro-shield"
-                className="inline-flex items-center gap-2.5 rounded-xl bg-cyan-live px-6 py-3.5 text-sm font-semibold text-obsidian shadow-lg shadow-cyan-live/20 transition-colors hover:bg-cyan-live/90"
+                className="inline-flex items-center gap-2.5 border border-accent bg-transparent uppercase tracking-[0.14em] px-6 py-3.5 text-sm font-semibold text-accent transition-colors hover:bg-accent hover:text-obsidian"
               >
                 <Zap className="h-4 w-4" aria-hidden="true" />
                 <span>Launch Command Sandbox</span>
@@ -119,7 +119,7 @@ export default function ExecutiveEntryPage() {
               </Link>
               <Link
                 href="/signup"
-                className="inline-flex items-center gap-2 rounded-xl border border-[rgba(148,163,184,0.24)] bg-surface/85 px-6 py-3.5 text-sm font-semibold text-text-primary backdrop-blur-md transition-colors hover:border-cyan-live/50 hover:bg-surface-elevated"
+                className="inline-flex items-center gap-2 border border-[rgba(200,192,176,0.24)] bg-surface/85 px-6 py-3.5 text-sm font-semibold text-text-primary  transition-colors hover:border-accent/50 hover:bg-surface-elevated"
               >
                 <span>Create Executive Account</span>
               </Link>
@@ -129,10 +129,10 @@ export default function ExecutiveEntryPage() {
       </section>
 
       {/* Section 2: Live Luzon Reserve Margin & IEMOP WESM Telemetry Strip */}
-      <section aria-label="Live Luzon Grid Telemetry" className="border-b border-[rgba(148,163,184,0.1)] bg-obsidian/70 py-12">
+      <section aria-label="Live Luzon Grid Telemetry" className="border-b border-[rgba(200,192,176,0.1)] bg-obsidian/70 py-12">
         <div className="mx-auto max-w-7xl px-5 sm:px-8">
           <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
-            <span className="font-mono text-xs tracking-wider text-cyan-live">
+            <span className="font-mono text-xs tracking-wider text-accent">
               LUZON GRID &amp; IEMOP WESM CLEARING SNAPSHOT
             </span>
             <span className="tabular-nums-mono text-xs text-text-muted">
@@ -142,7 +142,7 @@ export default function ExecutiveEntryPage() {
 
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {LUZON_WESM_TICKERS.map((tick) => (
-              <div key={tick.intervalLabel} className="glass-card rounded-2xl p-5">
+              <div key={tick.intervalLabel} className="glass-card p-5">
                 <div className="flex items-center justify-between text-xs">
                   <span className="tabular-nums-mono text-text-muted">
                     {tick.region} · {tick.intervalLabel}
@@ -150,10 +150,10 @@ export default function ExecutiveEntryPage() {
                   <span
                     className={
                       tick.status === "NORMAL"
-                        ? "font-mono text-emerald-stable"
+                        ? "font-mono text-pass"
                         : tick.status === "YELLOW ALERT"
-                          ? "font-mono text-amber-alert"
-                          : "font-mono text-red-bleed"
+                          ? "font-mono text-warn"
+                          : "font-mono text-bleed"
                     }
                   >
                     {tick.status}
@@ -164,15 +164,15 @@ export default function ExecutiveEntryPage() {
                     ₱{tick.clearingPricePhpKwh.toFixed(2)}
                     <span className="text-xs font-normal text-text-muted">/kWh</span>
                   </span>
-                  <span className="tabular-nums-mono text-xs text-cyan-live">
+                  <span className="tabular-nums-mono text-xs text-accent">
                     {tick.reserveMarginMw} MW res.
                   </span>
                 </div>
               </div>
             ))}
 
-            <div className="glass-card rounded-2xl border-red-bleed/35 p-5">
-              <div className="font-mono text-xs text-red-bleed">3-EC EXCESS BLEED ABOVE CAP</div>
+            <div className="glass-card border-bleed/35 p-5">
+              <div className="font-mono text-xs text-bleed">3-EC EXCESS BLEED ABOVE CAP</div>
               <div className="mt-3 flex items-baseline justify-between">
                 <span className="tabular-nums-mono text-2xl font-bold text-text-primary">
                   {formatPHPCompact(baselinePortfolio.total_monthly_bleed_php)}
@@ -190,10 +190,10 @@ export default function ExecutiveEntryPage() {
       {/* Section 3: 3-Pillar Decision Architecture */}
       <section id="architecture" className="mx-auto w-full max-w-7xl px-5 py-20 sm:px-8">
         <div className="max-w-2xl">
-          <span className="font-mono text-xs tracking-wider text-cyan-live">
+          <span className="font-mono text-xs tracking-wider text-accent">
             INTEGRATED CAPITAL GOVERNANCE ARCHITECTURE
           </span>
-          <h2 className="mt-2 text-3xl font-bold tracking-tight text-text-primary">
+          <h2 className="mt-3 font-display text-4xl font-medium leading-tight text-text-primary">
             Three Synchronized Modules for Turnaround Discipline
           </h2>
           <p className="mt-3 text-base text-text-muted">
@@ -209,24 +209,24 @@ export default function ExecutiveEntryPage() {
               <Link
                 key={pillar.title}
                 href={pillar.href}
-                className="glass-panel interactive-lift group flex flex-col justify-between rounded-2xl p-7"
+                className="glass-panel interactive-lift group flex flex-col justify-between p-7"
               >
                 <div>
                   <div className="flex items-center justify-between gap-2">
-                    <span className="flex h-11 w-11 items-center justify-center rounded-xl border border-cyan-live/35 bg-cyan-live/12 text-cyan-live">
+                    <span className="flex h-11 w-11 items-center justify-center border border-accent/35 bg-accent/12 text-accent">
                       <Icon className="h-5 w-5" aria-hidden="true" />
                     </span>
-                    <span className="tabular-nums-mono rounded-full border border-[rgba(148,163,184,0.18)] px-3 py-1 text-[11px] text-text-muted">
+                    <span className="tabular-nums-mono border border-[rgba(200,192,176,0.18)] px-3 py-1 text-[11px] text-text-muted">
                       {pillar.metric}
                     </span>
                   </div>
-                  <h3 className="mt-6 text-xl font-semibold text-text-primary group-hover:text-cyan-live">
+                  <h3 className="mt-6 font-display text-[1.7rem] font-medium leading-tight text-text-primary group-hover:text-accent">
                     {pillar.title}
                   </h3>
                   <p className="mt-3 text-sm leading-relaxed text-text-muted">{pillar.summary}</p>
                 </div>
 
-                <div className="mt-7 inline-flex items-center gap-2 font-mono text-xs font-semibold text-cyan-live">
+                <div className="mt-7 inline-flex items-center gap-2 font-mono text-xs font-semibold text-accent">
                   <span>Enter Module</span>
                   <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                 </div>
@@ -239,15 +239,15 @@ export default function ExecutiveEntryPage() {
       {/* Section 4: Partner Rural Electric Cooperative Baseline */}
       <section
         id="ec-portfolio"
-        className="border-y border-[rgba(148,163,184,0.1)] bg-surface/35 py-20"
+        className="border-y border-[rgba(200,192,176,0.1)] bg-surface/35 py-20"
       >
         <div className="mx-auto max-w-7xl px-5 sm:px-8">
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <div>
-              <span className="font-mono text-xs tracking-wider text-cyan-live">
+              <span className="font-mono text-xs tracking-wider text-accent">
                 24-MONTH SYNTHETIC RURAL COOPERATIVE BENCHMARKS
               </span>
-              <h2 className="mt-2 text-3xl font-bold tracking-tight text-text-primary">
+              <h2 className="mt-3 font-display text-4xl font-medium leading-tight text-text-primary">
                 Target Turnaround Portfolio (45 Feeders)
               </h2>
             </div>
@@ -258,7 +258,7 @@ export default function ExecutiveEntryPage() {
 
           <div className="mt-10 grid gap-6 md:grid-cols-3">
             {PARTNER_ECS.map((ec) => (
-              <div key={ec.ecCode} className="glass-card rounded-2xl p-6">
+              <div key={ec.ecCode} className="glass-card p-6">
                 <div className="flex items-center justify-between">
                   <span className="font-mono text-base font-bold text-text-primary">
                     {ec.ecCode}
@@ -266,8 +266,8 @@ export default function ExecutiveEntryPage() {
                   <span
                     className={
                       ec.dataConfidenceScore < 95
-                        ? "tabular-nums-mono rounded-full bg-red-bleed/15 px-3 py-1 text-xs font-semibold text-red-bleed"
-                        : "tabular-nums-mono rounded-full bg-emerald-stable/15 px-3 py-1 text-xs font-semibold text-emerald-stable"
+                        ? "tabular-nums-mono  bg-bleed/15 px-3 py-1 text-xs font-semibold text-bleed"
+                        : "tabular-nums-mono  bg-pass/15 px-3 py-1 text-xs font-semibold text-pass"
                     }
                   >
                     CONF {ec.dataConfidenceScore.toFixed(1)}%
@@ -277,16 +277,16 @@ export default function ExecutiveEntryPage() {
                   {ec.ecName} · {ec.province}
                 </div>
 
-                <dl className="mt-6 grid grid-cols-2 gap-4 border-t border-[rgba(148,163,184,0.12)] pt-5 text-xs">
+                <dl className="mt-6 grid grid-cols-2 gap-4 border-t border-[rgba(200,192,176,0.12)] pt-5 text-xs">
                   <div>
                     <dt className="text-text-muted">Baseline System Loss</dt>
-                    <dd className="tabular-nums-mono mt-1 text-lg font-bold text-red-bleed">
+                    <dd className="tabular-nums-mono mt-1 text-lg font-bold text-bleed">
                       {ec.baselineDslPct.toFixed(2)}%
                     </dd>
                   </div>
                   <div>
                     <dt className="text-text-muted">ERC {ec.ercCluster} Cap</dt>
-                    <dd className="tabular-nums-mono mt-1 text-lg font-bold text-cyan-live">
+                    <dd className="tabular-nums-mono mt-1 text-lg font-bold text-accent">
                       {ec.ercCapPct.toFixed(2)}%
                     </dd>
                   </div>
@@ -300,10 +300,10 @@ export default function ExecutiveEntryPage() {
       {/* Section 5: Fortified Security & Compliance Posture */}
       <section id="security" className="mx-auto w-full max-w-7xl px-5 py-20 sm:px-8">
         <div className="max-w-2xl">
-          <span className="font-mono text-xs tracking-wider text-emerald-stable">
+          <span className="font-mono text-xs tracking-wider text-pass">
             DEFENSE-IN-DEPTH GOVERNANCE
           </span>
-          <h2 className="mt-2 text-3xl font-bold tracking-tight text-text-primary">
+          <h2 className="mt-3 font-display text-4xl font-medium leading-tight text-text-primary">
             Fortified for Philippine Energy &amp; Privacy Regulation
           </h2>
         </div>
@@ -312,9 +312,9 @@ export default function ExecutiveEntryPage() {
           {SECURITY_CONTROLS.map((ctrl) => {
             const Icon = ctrl.icon;
             return (
-              <div key={ctrl.title} className="glass-card rounded-2xl p-6">
-                <Icon className="h-5 w-5 text-emerald-stable" aria-hidden="true" />
-                <h3 className="mt-4 text-base font-semibold text-text-primary">{ctrl.title}</h3>
+              <div key={ctrl.title} className="glass-card p-6">
+                <Icon className="h-5 w-5 text-pass" aria-hidden="true" />
+                <h3 className="mt-4 font-display text-2xl font-medium text-text-primary">{ctrl.title}</h3>
                 <p className="mt-2 text-sm leading-relaxed text-text-muted">{ctrl.detail}</p>
               </div>
             );
@@ -322,7 +322,7 @@ export default function ExecutiveEntryPage() {
         </div>
       </section>
 
-      <footer className="border-t border-[rgba(148,163,184,0.12)] bg-obsidian/90 py-8">
+      <footer className="border-t border-[rgba(200,192,176,0.12)] bg-obsidian/90 py-8">
         <div className="mx-auto flex max-w-7xl flex-col justify-between gap-4 px-5 text-xs text-text-muted sm:flex-row sm:items-center sm:px-8">
           <span className="font-mono">
             BLACKSTART · AIR-GAPPED OT READ-ONLY · RA 10173 COMPLIANT
