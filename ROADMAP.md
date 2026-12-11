@@ -87,7 +87,7 @@ Backup: if the Python service is down, every screen still works on the TypeScrip
 ## Part D: After the deadline (production readiness)
 
 ### Database
-- [ ] Set up Postgres (Neon via Vercel Storage), run migrations 001–005, set `DATABASE_URL` (code and migrations ready; waiting on the database)
+- [x] Set up Postgres (Supabase, session pooler), migrations 001–005 applied on deploy, `DATABASE_URL` set in Vercel; verified live (sign-up, CSV, field sync, audit log)
 - [x] Store users in `public.users`
 - [x] Save uploads, field inspections (`INSERT ... ON CONFLICT (id) DO NOTHING`) and audit log entries
 - [ ] Load cooperatives, feeders, telemetry, tranches and WESM price curves from Postgres instead of `ph-grid-data.ts`

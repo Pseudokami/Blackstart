@@ -84,7 +84,7 @@ The web app calls the analytics service from the server with a ~2-second timeout
 
 Production: https://blackstart-mauve.vercel.app (Vercel project `blackstart`, root directory `apps/web`, region `sin1` Singapore). Every push to `main` deploys.
 
-- **Database:** Neon Postgres attached through the Vercel Storage tab, which sets `DATABASE_URL` and `DATABASE_URL_UNPOOLED`.
+- **Database:** Supabase Postgres. `DATABASE_URL` in Vercel is the project's **Session pooler** string (`*.pooler.supabase.com:5432`). Don't use the direct connection (IPv6-only on the free plan) or the transaction pooler (the migration runner holds a session lock). Supabase's Data API should stay off for the `public` schema; the app doesn't use it.
 - **Migrations:** `apps/web/vercel.json` runs `node scripts/db-migrate.mjs` before `next build`. It applies each file in `db/migrations/` once (tracked in `schema_migrations`) and seeds the demo account.
 - **Secrets:** `BLACKSTART_SESSION_SECRET` and `BLACKSTART_TENANT_SALT` are set in the Vercel project (Production and Preview).
 - **Row-level security:** the app runs every query as the `blackstart_app` role (no RLS bypass) with the tenant claim set, so isolation holds even though it connects with the database owner's login.
