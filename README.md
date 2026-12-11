@@ -11,9 +11,9 @@ Blackstart is **read-only toward the grid**: it never sends commands to breakers
 | Screen | What it does |
 |---|---|
 | **Feeder Triage** (`/dashboard/feeders`) | Upload a cooperative's CSV. Formula-injection cells are cleaned, account numbers are hashed, and each feeder's loss is split into technical and non-technical. Feeders are ranked and mapped by the money they lose above the ERC cap |
-| **Capital Tranches** (`/dashboard/tranches`) | Each tranche releases only when data confidence ≥ 95%, the 3-month rolling loss ≤ target, and collection efficiency ≥ 95%. Includes a first-year ROI calculator |
-| **Macro Shield** (`/dashboard/macro-shield`) | 1,000-run Monte Carlo simulation of fuel shocks, El Niño hydro derating, PSA hedging and the Pax Silica load (3,000 or 5,000 MW). Outputs a Safe CAPEX Ceiling, the grid alert level and an ILP dispatch advisory |
-| **ERC Report** (`/dashboard/erc-report`) | System Loss Segregation report with executive sign-off lines. Save it as a PDF from the browser's print dialog |
+| **Capital Tranches** (`/dashboard/tranches`) | Each tranche releases only when data confidence ≥ 95%, the 3-month rolling loss ≤ target, and collection efficiency ≥ 95%. Includes a first-year ROI calculator. The **Gate Decision Log** records each evaluation (CEO or EC General Manager), re-checked on the server, with what-if overrides marked SIMULATED |
+| **Macro Shield** (`/dashboard/macro-shield`) | 1,000-run Monte Carlo simulation of fuel shocks, El Niño hydro derating, PSA hedging and the Pax Silica load (3,000 or 5,000 MW). Outputs a Safe CAPEX Ceiling, the grid alert level and an ILP dispatch advisory. **Saved Scenarios** stores named runs (re-run on the server) so they can be loaded back later |
+| **ERC Report** (`/dashboard/erc-report`) | System Loss Segregation report with recorded sign-offs: Prepared (Field Auditor), Reviewed (EC General Manager), Approved (CEO) and Noted (ERC Compliance). Each signature stores a SHA-256 digest of the report figures, so the page shows whether the figures changed after signing. Save it as a PDF from the browser's print dialog |
 | **Field PWA** (`/field`) | Offline inspection logging (IndexedDB) that syncs once the device is back online |
 
 ERC loss caps used: Cluster 1 = 12%, Cluster 2 = 10.25%, Cluster 3 = 8.25%. Meralco's benchmark: 5.72%.
@@ -80,14 +80,14 @@ db/migrations       PostgreSQL schema with row-level security per organization (
 
 The web app calls the analytics service from the server with a ~2-second timeout. If the service is slow or down, it falls back to TypeScript implementations of the same calculations, so the demo never breaks.
 
-## Deployment (Vercel + Neon Postgres)
+## Deployment (Vercel + Supabase Postgres)
 
 Production: https://blackstart-mauve.vercel.app (Vercel project `blackstart`, root directory `apps/web`, region `sin1` Singapore). Every push to `main` deploys.
 
 - **Database:** Supabase Postgres. `DATABASE_URL` in Vercel is the project's **Session pooler** string (`*.pooler.supabase.com:5432`). Don't use the direct connection (IPv6-only on the free plan) or the transaction pooler (the migration runner holds a session lock). Supabase's Data API should stay off for the `public` schema; the app doesn't use it.
 - **Migrations:** `apps/web/vercel.json` runs `node scripts/db-migrate.mjs` before `next build`. It applies each file in `db/migrations/` once (tracked in `schema_migrations`) and seeds the demo account.
 - **Secrets:** `BLACKSTART_SESSION_SECRET` and `BLACKSTART_TENANT_SALT` are set in the Vercel project (Production and Preview).
-- **Row-level security:** the app runs every query as the `blackstart_app` role (no RLS bypass) with the tenant claim set, so isolation holds even though it connects with the database owner's login.
+- **Row-level security:** the app runs every query as the `blackstart_app` role (no RLS bypass) with the tenant claim set, so isolation holds even though it connects with the database owner's login. Sign-offs, saved scenarios and gate decisions are append-only: the app role has no UPDATE or DELETE on those tables (migration 006).
 - **Python service:** not deployed. The web app falls back to its TypeScript engines (`engine_source: ts-fallback`).
 - **Checks:** `/api/health` reports `database.mode` (`postgres` or `memory`) and whether it is connected.
 

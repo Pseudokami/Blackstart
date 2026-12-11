@@ -87,11 +87,12 @@ Backup: if the Python service is down, every screen still works on the TypeScrip
 ## Part D: After the deadline (production readiness)
 
 ### Database
-- [x] Set up Postgres (Supabase, session pooler), migrations 001–005 applied on deploy, `DATABASE_URL` set in Vercel; verified live (sign-up, CSV, field sync, audit log)
+- [x] Set up Postgres (Supabase, session pooler), migrations 001–006 applied on deploy, `DATABASE_URL` set in Vercel; verified live (sign-up, CSV, field sync, audit log)
 - [x] Store users in `public.users`
 - [x] Save uploads, field inspections (`INSERT ... ON CONFLICT (id) DO NOTHING`) and audit log entries
 - [ ] Load cooperatives, feeders, telemetry, tranches and WESM price curves from Postgres instead of `ph-grid-data.ts`
 - [x] Test that one organization can't read another's rows (row-level security; checked against a local Postgres, 9/9)
+- [x] Governance records (migration 006): ERC report sign-offs, saved Macro Shield scenarios and the tranche gate decision log, append-only, verified live
 
 ### Accounts and security
 - [ ] Remove the demo account and the fill-credentials button, or put them behind a flag
